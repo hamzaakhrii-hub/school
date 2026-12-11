@@ -163,6 +163,7 @@ def ensure_base_data(conn, config):
         seed_demo(conn)
     # One-time rename of the restaurant brand.
     cur.execute("UPDATE settings SET value = 'Lazeez' WHERE key = 'restaurant_name' AND value = 'RestoLux'")
+    cur.execute("UPDATE users SET name = 'Lazeez Admin' WHERE role = 'admin' AND name = 'RestoLux Admin'")
     if not config.get("DEMO_ACCOUNTS", True):
         disable_demo_accounts(conn)
     conn.commit()

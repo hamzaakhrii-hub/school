@@ -125,6 +125,8 @@ def create_app(config_object=Config, **overrides):
             if path.startswith(("/js/", "/css/")):
                 # short freshness, then serve from cache while checking for a new version in the background
                 resp.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=604800"
+            elif path.startswith("/fonts/"):
+                resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
             elif path.startswith("/img/"):
                 resp.headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=604800"
             else:

@@ -8,7 +8,7 @@
   --ivory: #f5efe4; --ivory-2: #cfc7b9; --mute: #918b81;
   --gold: #c9a45c; --gold-2: #e8cd8e; --gold-3: #a98540;
   --veg: #8fcb7a;
-  --lserif: "Didot", "Bodoni 72", "Playfair Display", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", serif;
+  --lserif: "Cardo", "Didot", "Bodoni 72", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --ease: cubic-bezier(.2, .8, .2, 1);
   background: var(--k0); color: var(--ivory); min-height: 100vh; overflow-x: hidden;
   font: 15.5px/1.7 var(--sans); letter-spacing: .005em;

@@ -1,4 +1,9 @@
-/* RestoLux UI — warm ivory surfaces, espresso navigation, brass accent. */
+/* Lazeez UI — warm ivory surfaces, black-and-gold navigation. */
+/* Lazeez type: Cardo (classic serif, headings) + DM Sans (clean sans, text). Both SIL Open Font Licence. */
+@font-face { font-family: "Cardo"; src: url(/fonts/cardo-400.woff) format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cardo"; src: url(/fonts/cardo-400i.woff) format("woff"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Cardo"; src: url(/fonts/cardo-700.woff) format("woff"); font-weight: 600 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url(/fonts/dmsans.woff) format("woff"); font-weight: 100 1000; font-style: normal; font-display: swap; }
 :root {
   --bg: #f6f3ee;
   --surface: #ffffff;
@@ -23,8 +28,8 @@
   --seq-100: #cce3fd; --seq-250: #84b9f3; --seq-400: #338ced; --seq-550: #1b64be; --seq-700: #0e3d7e;
   --radius: 12px;
   --shadow: 0 1px 2px rgba(29,26,22,.05), 0 4px 16px rgba(29,26,22,.05);
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Cardo", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -514,3 +519,69 @@ tr:hover .dish-row .thumb img { transform: scale(1.12); }
 .page-loader .ring::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: url(/img/logo.svg) center / contain no-repeat; animation: pl-spin .8s linear infinite reverse; }
 @keyframes pl-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .page-loader .ring, .page-loader .ring::after { animation-duration: 3s; } }
+
+
+/* =====================================================================
+   Lazeez theme layer — richer black & gold palette, refined type
+   ===================================================================== */
+:root {
+  --bg: #f7f3ec; --surface-2: #fbf8f3; --line: #ebe3d6; --line-strong: #d9cdb9;
+  --ink: #1a1612; --ink-2: #5b5246; --ink-3: #8a7f6f;
+  --nav: #100e0b; --nav-2: #221c15; --nav-ink: #d8cdbb;
+  --brass: #8f6620;        /* text-safe gold (contrast ≥ 4.5 on white) */
+  --brass-2: #c9a45c;      /* decorative gold */
+  --brass-3: #e8cd8e;
+  --brass-soft: #f6ecd8;
+  --gold-grad: linear-gradient(120deg, #ecd39c 0%, #c9a45c 52%, #a17b36 100%);
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(26,22,18,.04), 0 8px 24px -8px rgba(26,22,18,.10);
+}
+body { font-size: 14.5px; letter-spacing: .003em; background:
+  radial-gradient(1200px 500px at 100% -10%, rgba(201,164,92,.10), transparent 60%), var(--bg); background-attachment: fixed; }
+h1, h2 { font-family: var(--serif); font-weight: 700; letter-spacing: 0; }
+h1 { font-size: 30px; line-height: 1.15; } h2 { font-size: 21px; }
+h3 { font-family: var(--sans); font-weight: 600; }
+.page-head h1 { font-size: 34px; background: linear-gradient(90deg, var(--ink) 30%, #7a5619); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.page-head h1::after { background: var(--gold-grad); }
+.page-head p { color: var(--ink-2); }
+
+/* sidebar */
+.sidebar { background: linear-gradient(180deg, #16130f 0%, #0c0b09 100%); border-right: 1px solid rgba(201,164,92,.12); }
+.brand b { font-size: 25px; font-weight: 700; color: #f5efe4; letter-spacing: .03em; }
+.brand small { color: var(--brass-2); letter-spacing: .26em; font-size: 9.5px; margin-top: 2px; }
+.nav .group { color: #8d7f69; letter-spacing: .2em; font-size: 10px; }
+.nav a { font-weight: 500; color: #cfc4b2; }
+.nav a:hover { background: rgba(201,164,92,.08); color: #fff; }
+.nav a.active { background: linear-gradient(90deg, rgba(201,164,92,.20), rgba(201,164,92,.04)); color: var(--brass-3); box-shadow: inset 3px 0 0 var(--brass-2); }
+.nav a.active svg { color: var(--brass-2); opacity: 1; }
+.side-user .avatar { background: var(--gold-grad) !important; color: #1a1612 !important; font-weight: 700; }
+.logout-btn { border-color: rgba(201,164,92,.35); color: var(--brass-3); }
+.topbar { background: #0f0d0a !important; border-bottom: 1px solid rgba(201,164,92,.18); }
+.topbar b { font-size: 21px !important; font-weight: 700; color: #f5efe4; letter-spacing: .03em; }
+
+/* buttons */
+.btn { font-family: var(--sans); font-weight: 600; border-radius: 10px; }
+.btn.primary { background: #1a1612; border-color: #1a1612; color: #f5efe4; }
+.btn.primary:hover { background: #2c251c; }
+.btn.brass { background: var(--gold-grad); border-color: transparent; color: #1a1612; }
+.btn.brass:hover { filter: brightness(1.06); }
+a { color: var(--brass); }
+
+/* cards & numbers */
+.card { border-color: rgba(217,205,185,.7); }
+.kpi .label { font-size: 11px; letter-spacing: .14em; color: var(--ink-3); }
+.kpi .value { font-size: 32px; font-weight: 700; color: var(--ink); }
+.kpi::before { background: var(--gold-grad); }
+.badge.brass { background: var(--brass-soft); color: #7a5619; }
+.hero { background: linear-gradient(135deg, #1d1812 0%, #0f0d0a 100%); border: 1px solid rgba(201,164,92,.2); }
+.hero h1 { color: #f5efe4; }
+.stars { color: var(--brass-2); }
+
+/* forms */
+input, select, textarea { font-family: var(--sans); }
+input:focus, select:focus, textarea:focus { border-color: var(--brass-2) !important; box-shadow: 0 0 0 3px rgba(201,164,92,.22) !important; outline: none; }
+table.data th { font-size: 11px; letter-spacing: .12em; color: var(--ink-3); }
+
+/* auth screen */
+.auth-form h1 { font-size: 36px; }
+@media (max-width: 900px) { h1 { font-size: 26px; } .page-head h1 { font-size: 28px; } .kpi .value { font-size: 26px; } }
