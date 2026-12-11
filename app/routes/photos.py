@@ -73,33 +73,72 @@ def _encode(raw: bytes, width: int) -> bytes:
     return out.getvalue()
 
 
-def ensure_photo(app, filename: str, width: int) -> Path | None:
-    """Return the cached file path, downloading it first if needed. None if unavailable."""
-    with app.app_context():
-        d = cache_dir()
+BASE = 1280                 # the size downloaded from Wikimedia; smaller sizes are made locally
+_net = threading.Lock()     # one Wikimedia download at a time (they rate-limit bursts)
+
+
+def _write(path: Path, data: bytes):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+
+
+def _download(app, d: Path, filename: str, width: int, wait=True) -> Path | None:
+    """Fetch one size from Wikimedia (serialised). Returns None on failure or when busy and wait=False."""
     path, fail = _paths(d, filename, width)
     if path.exists():
         return path
     if fail.exists() and time.time() - fail.stat().st_mtime < RETRY_AFTER:
         return None
-    with _locks_guard:
-        lock = _locks.setdefault(str(path), threading.Lock())
-    with lock:
+    if not _net.acquire(blocking=wait):
+        return None
+    try:
         if path.exists():
             return path
         fetch = app.config.get("PHOTO_FETCHER") or default_fetch
-        try:
-            data = _encode(fetch(filename, width), width)
-            tmp = path.with_suffix(".tmp")
-            tmp.write_bytes(data)
-            tmp.replace(path)
-            fail.unlink(missing_ok=True)
-            log.info("photo cached %s @%s (%d KB)", filename, width, len(data) // 1024)
+        for attempt in range(3):
+            try:
+                data = _encode(fetch(filename, width), width)
+                _write(path, data)
+                fail.unlink(missing_ok=True)
+                log.info("photo cached %s @%s (%d KB)", filename, width, len(data) // 1024)
+                return path
+            except Exception as exc:  # network or decode problem
+                if "429" in str(exc) and attempt < 2 and wait:
+                    time.sleep(20 * (attempt + 1))   # back off politely, then retry
+                    continue
+                fail.write_text(str(exc)[:500])
+                log.warning("photo FAILED %s @%s: %s", filename, width, exc)
+                return None
+    finally:
+        _net.release()
+
+
+def ensure_photo(app, filename: str, width: int, wait=False) -> Path | None:
+    """Return a cached file for this size. Sizes up to 1280 px are made locally from the
+    1280 px copy, so a page full of thumbnails never waits on Wikimedia.
+    Request handlers use wait=False: they never queue behind a download."""
+    with app.app_context():
+        d = cache_dir()
+    path, _ = _paths(d, filename, width)
+    if path.exists():
+        return path
+    base, _ = _paths(d, filename, BASE)
+    if width < BASE:
+        if not base.exists():
+            _download(app, d, filename, BASE, wait=wait)
+        if base.exists():
+            with _locks_guard:
+                lock = _locks.setdefault(str(path), threading.Lock())
+            with lock:
+                if not path.exists():
+                    _write(path, _encode(base.read_bytes(), width))
             return path
-        except Exception as exc:  # network or decode problem: remember it, show a fallback
-            fail.write_text(str(exc)[:500])
-            log.warning("photo FAILED %s @%s: %s", filename, width, exc)
-            return None
+        return None
+    got = _download(app, d, filename, width, wait=wait)
+    if got:
+        return got
+    return base if base.exists() else None   # e.g. 1920 not available yet: the 1280 copy is fine
 
 
 @bp.get("/photos/<int:width>/<path:name>")
@@ -121,8 +160,14 @@ def prewarm(app):
     def run():
         time.sleep(3)
         files = sorted(all_photo_files())
-        # smallest first, so phones get their pictures soonest after a fresh deploy
-        jobs = [(f, w) for w in (500, 960, 1280) for f in files] + [(SITE_PHOTOS["hero"], 1920)]
-        ok = sum(1 for f, w in jobs if ensure_photo(app, f, w))
+        # Download the 1280 px copies one by one (gently), then make the small sizes locally.
+        jobs = [(f, w) for f in files for w in (BASE, 960, 500)] + [(SITE_PHOTOS["hero"], 1920)]
+        ok = 0
+        for f, w in jobs:
+            with app.app_context():
+                had = _paths(cache_dir(), f, BASE)[0].exists() or w != BASE
+            ok += bool(ensure_photo(app, f, w, wait=True))
+            if not had:
+                time.sleep(1.5)
         log.info("photo prewarm finished: %d/%d available", ok, len(jobs))
     threading.Thread(target=run, name="photo-prewarm", daemon=True).start()

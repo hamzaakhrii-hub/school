@@ -1,6 +1,13 @@
 """RestoLux — Smart Restaurant Management Platform (Flask application factory)."""
 import logging
 import gzip
+import os as _os
+
+# The container may report the host's many CPU cores; numerical libraries would then start
+# dozens of threads on 2 real cores and slow every request (K-Means took minutes). Keep them at 1.
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "LOKY_MAX_CPU_COUNT"):
+    _os.environ.setdefault(_v, "1")
+import threading
 import os
 import time
 from pathlib import Path
@@ -13,6 +20,24 @@ from .config import Config
 from .security import ApiError
 
 log = logging.getLogger("restolux")
+
+
+def warm_models(app):
+    """Train the forecast and recommendation models once in the background after start-up,
+    so the first dashboard visit does not wait for them."""
+    def run():
+        try:
+            with app.app_context():
+                from .ml.forecast import inventory_plan
+                from .ml.recommender import popular
+                from .ml.segmentation import segment_customers
+                inventory_plan()
+                popular(5)
+                segment_customers()
+                log.info("ML models warmed")
+        except Exception:
+            log.exception("model warm-up failed")
+    threading.Thread(target=run, name="warm-models", daemon=True).start()
 
 
 def create_app(config_object=Config, **overrides):
@@ -44,6 +69,7 @@ def create_app(config_object=Config, **overrides):
     if app.config.get("PHOTO_PREWARM"):
         from .routes.photos import prewarm
         prewarm(app)
+        warm_models(app)
 
     # ------------------------------------------------------------ errors
     @app.errorhandler(ApiError)
@@ -85,8 +111,15 @@ def create_app(config_object=Config, **overrides):
     # ------------------------------------------------------------ speed: caching + gzip
     COMPRESSIBLE = ("text/", "application/json", "application/javascript", "image/svg+xml")
 
+    @app.before_request
+    def _t0():
+        g._t0 = time.perf_counter()
+
     @app.after_request
     def speed(resp):
+        took = time.perf_counter() - g.get("_t0", time.perf_counter())
+        if took > 1.5:
+            log.warning("slow request %s %s took %.1fs", request.method, request.path, took)
         path = request.path
         if request.method == "GET" and resp.status_code == 200 and not path.startswith(("/api/", "/photos/", "/uploads/")):
             if path.startswith(("/js/", "/css/")):

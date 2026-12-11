@@ -12,6 +12,7 @@ from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
 from .. import db
+from . import TTLCache
 
 SEGMENTS = [
     ("Champions", "Recent, frequent, high spenders", "Reward with loyalty perks and early access to new dishes"),
@@ -21,7 +22,19 @@ SEGMENTS = [
 ]
 
 
+_cache = TTLCache(900)
+
+
 def segment_customers(k=4):
+    version = db.scalar("SELECT COALESCE(MAX(id), 0) || '-' || COUNT(*) FROM orders")
+    if (cached := _cache.get((version, k))) is not None:
+        return cached
+    result = _segment(k)
+    _cache.set((version, k), result)
+    return result
+
+
+def _segment(k):
     data = db.rows(
         """SELECT u.id, u.name, u.email, COUNT(o.id) AS frequency, SUM(o.total) AS monetary,
                   MAX(o.created_at) AS last_order
@@ -36,7 +49,7 @@ def segment_customers(k=4):
         d["recency"] = (now - datetime.fromisoformat(d["last_order"])).days
     X = np.array([[d["recency"], d["frequency"], d["monetary"]] for d in data], dtype=float)
     Xs = StandardScaler().fit_transform(np.log1p(X))
-    km = KMeans(n_clusters=k, n_init=10, random_state=42).fit(Xs)
+    km = KMeans(n_clusters=k, n_init=10, random_state=42, algorithm="lloyd").fit(Xs)
     centroids = km.cluster_centers_
     composite = -centroids[:, 0] + centroids[:, 1] + centroids[:, 2]
     # Most-lapsed cluster is "At Risk"; the rest are ranked by composite score.

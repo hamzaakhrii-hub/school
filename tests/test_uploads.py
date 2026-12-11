@@ -90,3 +90,22 @@ def test_photo_download_failure_falls_back(app, client, tmp_path):
     app.config["PHOTO_FETCHER"] = broken
     app.config["PHOTO_CACHE_DIR"] = str(tmp_path)
     assert client.get(photo_url(DISH_PHOTOS["Kheer"])).status_code == 404
+
+
+def test_small_photo_sizes_are_made_locally(app, client, tmp_path):
+    import io
+    from PIL import Image
+    from app.images import DISH_PHOTOS, photo_url
+    calls = []
+
+    def fake_fetch(filename, width):
+        calls.append(width)
+        buf = io.BytesIO(); Image.new("RGB", (1600, 1200), (90, 60, 30)).save(buf, "JPEG"); return buf.getvalue()
+
+    app.config["PHOTO_FETCHER"] = fake_fetch
+    app.config["PHOTO_CACHE_DIR"] = str(tmp_path)
+    url = photo_url(DISH_PHOTOS["Raita"], 1280)
+    for w in (500, 960, 1280):
+        r = client.get(url.replace("/1280/", f"/{w}/"))
+        assert r.status_code == 200 and Image.open(io.BytesIO(r.data)).width == w
+    assert calls == [1280]  # only one download; 500 and 960 were resized from it

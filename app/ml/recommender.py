@@ -5,6 +5,7 @@ their binary basket vectors (co-occurrence / sqrt(count_a * count_b)). Associati
 rules (support, confidence, lift) are derived from the same co-occurrence counts.
 """
 import math
+import threading
 from collections import Counter, defaultdict
 from itertools import combinations
 
@@ -12,12 +13,20 @@ from .. import db
 from . import TTLCache
 
 _cache = TTLCache(600)
+_lock = threading.Lock()
 
 
 def _model():
     version = db.scalar("SELECT COALESCE(MAX(id), 0) || '-' || COUNT(*) FROM orders")
     if (cached := _cache.get(version)) is not None:
         return cached
+    with _lock:  # build once even when several requests arrive together
+        if (cached := _cache.get(version)) is not None:
+            return cached
+        return _build(version)
+
+
+def _build(version):
     baskets = defaultdict(set)
     for r in db.rows(
             """SELECT oi.order_id, oi.menu_item_id FROM order_items oi JOIN orders o ON o.id = oi.order_id

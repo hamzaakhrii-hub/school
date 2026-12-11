@@ -6,6 +6,9 @@ means), last week's value and the item's long-run average. The model is evaluate
 the most recent 14 days against a seasonal-naive baseline (same weekday last week),
 then refit on all data and rolled forward day by day to forecast the horizon.
 """
+import logging
+import threading
+import time
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
@@ -13,6 +16,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error
+from flask import current_app
 
 from .. import db
 from . import TTLCache
@@ -68,10 +72,38 @@ def _training_rows(series_by_item, days, end):
     return np.array(X), np.array(y)
 
 
+_train_lock = threading.Lock()
+_last = {}  # horizon -> (timestamp, day, result): served while a newer model trains
+
+
 def train_and_forecast(horizon=7):
+    """Cached forecast. Training runs one at a time; when new orders arrive, the previous
+    forecast (< 1 hour old, same day) is returned at once and a fresh one trains in the background."""
     key = (_data_version(), horizon, date.today().isoformat())
     if (cached := _cache.get(key)) is not None:
         return cached
+    app = current_app._get_current_object()
+    last = _last.get(horizon)
+    if (last and not app.testing and last[1] == date.today().isoformat()
+            and time.time() - last[0] < 3600):
+        if _train_lock.acquire(blocking=False):
+            def bg():
+                try:
+                    with app.app_context():
+                        _train(horizon, (_data_version(), horizon, date.today().isoformat()))
+                except Exception:  # keep serving the previous forecast
+                    logging.getLogger(__name__).exception("background forecast failed")
+                finally:
+                    _train_lock.release()
+            threading.Thread(target=bg, daemon=True).start()
+        return last[2]
+    with _train_lock:
+        if (cached := _cache.get(key)) is not None:
+            return cached
+        return _train(horizon, key)
+
+
+def _train(horizon, key):
 
     sales = load_daily_sales()
     items = {r["id"]: r for r in db.rows(
@@ -157,6 +189,7 @@ def train_and_forecast(horizon=7):
                          for d, v in sorted(totals.items())],
     }
     _cache.set(key, result)
+    _last[horizon] = (time.time(), date.today().isoformat(), result)
     return result
 
 
