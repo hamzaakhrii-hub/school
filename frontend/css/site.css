@@ -323,7 +323,7 @@
   .lnav, .lnav.fixed { position: fixed; top: 0; padding: 12px 0; background: rgba(8,8,10,.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); animation: none; }
   .lburger { display: block; }
   .lnav .acts { display: none; }
-  .llinks { position: fixed; inset: 70px 0 auto 0; flex-direction: column; gap: 0; padding: 8px 24px 26px; background: rgba(8,8,10,.97); border-bottom: 1px solid var(--line);
+  .llinks { position: fixed; inset: 70px 0 auto 0; flex-direction: column; gap: 0; padding: 8px 24px 26px; background: #08080a; box-shadow: 0 30px 60px rgba(0,0,0,.7); border-bottom: 1px solid var(--line);
     transform: translateY(-140%); transition: transform .5s var(--ease); margin: 0; }
   .llinks.open { transform: none; }
   .llinks a { padding: 15px 0; font-size: 13.5px; border-bottom: 1px solid var(--line); }

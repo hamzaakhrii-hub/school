@@ -1,6 +1,6 @@
 // App shell: session, role-based navigation and hash router.
 import { api, session } from './api.js';
-import { $, h, initials, mount, toast } from './ui.js';
+import { $, $$, h, initials, mount, toast } from './ui.js';
 
 const ICON = {
   dash: 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z',
@@ -70,19 +70,21 @@ function shell(user, active) {
         h`<a href="#/${k}" class="${k === active ? 'active' : ''}">${icon(r.icon)}<span>${r.title}</span></a>`)}`)}</nav>
       <div class="side-user"><div class="avatar">${initials(user.name)}</div>
         <div class="who"><b>${user.name}</b><span>${user.role}</span></div>
-        <button class="btn ghost sm" id="logout" title="Sign out" aria-label="Sign out" style="color:var(--nav-ink)">${icon('out')}</button></div>
+        </div>
+      <button class="logout-btn" data-logout>${icon('out')}<span>Sign out</span></button>
     </aside>
     <div class="main">
-      <div class="topbar"><button id="navtoggle" aria-label="Open menu">☰</button><b>RestoLux</b></div>
+      <div class="topbar"><button id="navtoggle" aria-label="Open menu">☰</button><b>RestoLux</b>
+        <button class="top-logout" data-logout aria-label="Sign out">${icon('out')}<span>Sign out</span></button></div>
       <main class="page" id="page"></main>
     </div>
   </div>`);
-  $('#logout').addEventListener('click', logout);
+  $$('[data-logout]').forEach((b) => b.addEventListener('click', logout));
   $('#navtoggle').addEventListener('click', () => $('.shell').classList.toggle('nav-open'));
   $('.sidebar').addEventListener('click', (e) => { if (e.target.closest('a')) $('.shell').classList.remove('nav-open'); });
 }
 
-function logout() {
+export function logout() {
   session.clear();
   toast('Signed out');
   go('home');

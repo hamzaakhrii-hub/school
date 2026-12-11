@@ -56,10 +56,10 @@ export default async function landing(root) {
     <nav class="llinks" id="llinks" aria-label="Website">
       <a href="#top" data-scroll="top" class="on">Home</a><a href="#about" data-scroll="about">About</a>
       <a href="#menu" data-scroll="menu">Menu</a><a href="#gallery" data-scroll="gallery">Gallery</a><a href="#reserve" data-scroll="reserve">Reservations</a>
-      <div class="mob-cta">${session.user ? h`<a href="#/">Dashboard</a>` : h`<a href="#/login">Sign in</a>`}<a href="${orderHref()}">Order online</a></div>
+      <div class="mob-cta">${session.user ? h`<a href="#/">Dashboard</a><a href="#/home" data-logout>Sign out</a>` : h`<a href="#/login">Sign in</a><a href="${orderHref()}">Order online</a>`}</div>
     </nav>
     <div class="acts">
-      ${session.user ? h`<a class="ulink" href="#/">Dashboard</a>` : h`<a class="ulink" href="#/login">Sign in</a>`}
+      ${session.user ? h`<a class="ulink" href="#/">Dashboard</a><a class="ulink" href="#/home" data-logout>Sign out</a>` : h`<a class="ulink" href="#/login">Sign in</a>`}
       <a class="lbtn sm" href="${orderHref()}">Order Online</a>
     </div>
     <button class="lburger" id="lburger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -284,6 +284,10 @@ export default async function landing(root) {
     const open = links.classList.toggle('open'); burger.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', String(open));
   });
+  // ---- sign out from the website
+  $$('[data-logout]', root).forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault(); session.clear(); location.hash = "#/home"; location.reload();
+  }));
   $('#totop', root).addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   // ---- photo credits
