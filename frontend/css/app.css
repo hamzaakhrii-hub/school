@@ -283,9 +283,12 @@ table.data tr.click { cursor: pointer; } table.data tr.click:hover td { backgrou
 .back-site { color: var(--brass-2); text-decoration: none; font-weight: 600; font-size: 13px; }
 .back-site:hover { color: #fff; }
 .photo-hero { position: relative; overflow: hidden; isolation: isolate; }
-.photo-hero .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: .45; transition: transform 1.2s ease; }
+.photo-hero { min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; background: #1c1813; }
+.photo-hero .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: 1; transition: transform 1.2s ease; }
 .photo-hero:hover .hero-bg { transform: scale(1.05); }
-.photo-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(28,24,19,.95) 30%, rgba(28,24,19,.4)); }
+.photo-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(20,16,12,.88) 0%, rgba(20,16,12,.35) 55%, rgba(20,16,12,.05) 100%); }
+.photo-hero h1, .photo-hero p { text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+@media (max-width: 700px) { .photo-hero { min-height: 340px; } }
 
 /* =====================================================================
    Modern layer — depth, motion and hover feedback for every panel page

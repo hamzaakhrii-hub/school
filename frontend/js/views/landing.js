@@ -257,7 +257,7 @@ export default async function landing(root) {
     box.className = 'slight';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', m.name);
     mount(box, h`<div class="box"><div class="big"><button class="close" aria-label="Close">×</button>
-      ${img(m.image_url ? m.image_url.replace(/width=\d+/, 'width=1600') : null, m.name, dishGlyph(m), '', true)}</div>
+      ${img(m.image_url ? m.image_url.replace(/^\/photos\/\d+\//, '/photos/1920/') : null, m.name, dishGlyph(m), '', true)}</div>
       <div class="info"><div><span class="eyebrow">${m.category_name}${m.is_veg ? ' · Vegetarian' : ''}</span><h3>${m.name}</h3>
         <p>${m.description || ''}</p><p style="font-size:13px;color:var(--mute)">${'🌶'.repeat(m.spice_level) || 'Mild'} · ${m.prep_minutes} min${m.avg_rating ? ` · ★ ${m.avg_rating}` : ''}</p></div>
         <div><div class="pr">${money(m.price)}</div><a class="lbtn solid" href="${orderHref()}">Order Now ${I.arrow}</a></div></div></div>`);

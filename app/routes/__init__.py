@@ -17,3 +17,6 @@ def register_blueprints(app):
 
     from .uploads import bp as uploads_bp  # serves /uploads/* and /api/... photo endpoints
     app.register_blueprint(uploads_bp)
+
+    from .photos import bp as photos_bp  # serves /photos/* (self-hosted copies of free photos)
+    app.register_blueprint(photos_bp)

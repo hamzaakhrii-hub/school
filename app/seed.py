@@ -9,7 +9,7 @@ import random
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 
-from .images import MANAGED_PREFIX, dish_photo
+from .images import LEGACY_PREFIX, MANAGED_PREFIX, dish_photo
 from .security import hash_password
 
 DEFAULT_SETTINGS = {
@@ -154,8 +154,8 @@ def ensure_base_data(conn, config):
     # Give existing dishes without a picture their real photo (never overwrites a custom image).
     # Also refresh photos this app assigned earlier (custom images uploaded by staff are left alone).
     for (mid, name) in cur.execute(
-            "SELECT id, name FROM menu_items WHERE image_url IS NULL OR image_url = '' OR image_url LIKE ?",
-            (MANAGED_PREFIX + "%",)).fetchall():
+            "SELECT id, name FROM menu_items WHERE image_url IS NULL OR image_url = '' OR image_url LIKE ? OR image_url LIKE ?",
+            (MANAGED_PREFIX + "%", LEGACY_PREFIX + "%")).fetchall():
         if url := dish_photo(name):
             cur.execute("UPDATE menu_items SET image_url = ? WHERE id = ?", (url, mid))
     conn.commit()

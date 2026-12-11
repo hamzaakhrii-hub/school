@@ -20,6 +20,7 @@ class Config:
     DATABASE_PATH = os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "restolux.db"))
     JWT_EXPIRES_MINUTES = int(os.environ.get("JWT_EXPIRES_MINUTES", "480"))
     MAX_CONTENT_LENGTH = 9 * 1024 * 1024  # allows photo uploads up to 8 MB
+    PHOTO_PREWARM = os.environ.get("PHOTO_PREWARM", "true").lower() == "true"
     SEED_DEMO_DATA = _bool("SEED_DEMO_DATA", True)
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@restolux.pk")
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Admin@123")
@@ -32,6 +33,7 @@ class Config:
 
 class TestConfig(Config):
     TESTING = True
+    PHOTO_PREWARM = False
     SECRET_KEY = "test-secret-key-for-pytest-only-0000000000"
     SEED_DEMO_DATA = True
     LOGIN_MAX_ATTEMPTS = 3

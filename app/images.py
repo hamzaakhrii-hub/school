@@ -1,7 +1,8 @@
 """Real dish photographs from Wikimedia Commons (free licences: CC BY / CC BY-SA / public domain).
 
-Images are served by Wikimedia's Special:FilePath endpoint, which redirects to a resized
-thumbnail. Each photo's author and licence are on its Commons file page (see `credits()`),
+The server downloads each photo from Wikimedia once, stores it on the data volume and
+serves it from its own address (/photos/<width>/<file>), so phones never depend on
+Wikimedia hot-linking. Each photo's author and licence are on its Commons file page (see `credits()`),
 and the public website links to them in its "Photo credits" section.
 """
 from urllib.parse import quote
@@ -49,8 +50,17 @@ def _key(filename):
     return quote(filename.replace(" ", "_"))
 
 
+# Wikimedia only pre-renders these thumbnail widths; other sizes are throttled.
+WIDTHS = (500, 960, 1280, 1920)
+
+
 def photo_url(filename, width=1280):
-    return f"{COMMONS}Special:FilePath/{_key(filename)}?width={width}"
+    width = min(WIDTHS, key=lambda w: abs(w - width))
+    return f"/photos/{width}/{_key(filename)}"
+
+
+def all_photo_files():
+    return set(DISH_PHOTOS.values()) | set(SITE_PHOTOS.values()) | {g[0] for g in GALLERY}
 
 
 def dish_photo(name, width=1280):
@@ -68,9 +78,10 @@ GALLERY = [
     ("Dinner at a bistro (Unsplash).jpg", "Evenings at RestoLux", "Warm light, good company"),
 ]
 
-MANAGED_PREFIX = f"{COMMONS}Special:FilePath/"
+MANAGED_PREFIX = "/photos/"
+LEGACY_PREFIX = f"{COMMONS}Special:FilePath/"
 
 
 def credits():
-    files = sorted(set(DISH_PHOTOS.values()) | set(SITE_PHOTOS.values()) | {g[0] for g in GALLERY})
+    files = sorted(all_photo_files())
     return [{"file": f, "source": f"{COMMONS}File:{_key(f)}"} for f in files]

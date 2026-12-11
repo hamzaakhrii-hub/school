@@ -40,6 +40,9 @@ def create_app(config_object=Config, **overrides):
 
     from .routes import register_blueprints
     register_blueprints(app)
+    if app.config.get("PHOTO_PREWARM"):
+        from .routes.photos import prewarm
+        prewarm(app)
 
     # ------------------------------------------------------------ errors
     @app.errorhandler(ApiError)

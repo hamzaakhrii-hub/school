@@ -35,12 +35,12 @@ def test_audit_log_records_actions(client, auth):
 
 def test_public_site_and_real_photos(client):
     site = client.get("/api/site").json
-    assert site["photos"]["hero"].startswith("https://commons.wikimedia.org/wiki/Special:FilePath/")
+    assert site["photos"]["hero"].startswith("/photos/")
     assert len(site["credits"]) >= 25
     menu = client.get("/api/menu").json["items"]
-    assert all(m["image_url"] and m["image_url"].startswith("https://") for m in menu)
+    assert all(m["image_url"] and m["image_url"].startswith("/photos/") for m in menu)
     # every dish has its own photo, and the hero photo is not reused by any dish
     urls = [m["image_url"] for m in menu]
     assert len(set(urls)) == len(urls)
-    hero_file = site["photos"]["hero"].split("FilePath/")[1].split("?")[0]
+    hero_file = site["photos"]["hero"].rsplit("/", 1)[1]
     assert all(hero_file not in u for u in urls)
