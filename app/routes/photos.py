@@ -120,7 +120,9 @@ def prewarm(app):
     """Download every photo the site shows, in the background, right after start-up."""
     def run():
         time.sleep(3)
-        jobs = [(f, 1280) for f in sorted(all_photo_files())] + [(SITE_PHOTOS["hero"], 1920)]
+        files = sorted(all_photo_files())
+        # smallest first, so phones get their pictures soonest after a fresh deploy
+        jobs = [(f, w) for w in (500, 960, 1280) for f in files] + [(SITE_PHOTOS["hero"], 1920)]
         ok = sum(1 for f, w in jobs if ensure_photo(app, f, w))
         log.info("photo prewarm finished: %d/%d available", ok, len(jobs))
     threading.Thread(target=run, name="photo-prewarm", daemon=True).start()

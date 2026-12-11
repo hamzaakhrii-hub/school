@@ -21,7 +21,7 @@ export default async function dashboard(page, { user }) {
   const live = s.live_orders;
   mount(page, h`
     <div class="page-head"><div><h1>Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'}, ${user.name.split(' ')[0]}</h1>
-      <p>Here is how RestoLux did over the last 30 full days, plus what is happening right now.</p></div>
+      <p>Here is how the restaurant did over the last 30 full days, plus what is happening right now.</p></div>
       <div class="actions"><a class="btn" href="#/analytics">Full analytics</a><a class="btn primary" href="#/pos">New order</a></div></div>
     <div class="grid g4">
       <div class="card kpi"><div class="label">Revenue (30d)</div><div class="value">${money(s.revenue)}</div>${delta(s.revenue_change_pct)}</div>

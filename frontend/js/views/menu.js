@@ -1,6 +1,6 @@
 import { api, apiUpload } from '../api.js';
 import { thumb } from './_builder.js';
-import { $, badge, confirmDialog, dishGlyph, emptyRow, errorToast, formModal, h, modal, money, mount, onAction, toast } from '../ui.js';
+import { $, badge, confirmDialog, dishGlyph, emptyRow, errorToast, formModal, h, modal, money, mount, onAction, sized, toast } from '../ui.js';
 
 export default async function menu(page, { user }) {
   const isMgr = ['admin', 'manager'].includes(user.role);
@@ -66,7 +66,7 @@ export default async function menu(page, { user }) {
   const photoPicker = (item) => {
     const box = document.createElement('div');
     box.className = 'photo-pick';
-    const preview = (src) => (src ? h`<img src="${src}" alt="">` : h`<span class="glyph">${dishGlyph(item)}</span>`);
+    const preview = (src) => (src ? h`<img src="${sized(src, 500)}" alt="">` : h`<span class="glyph">${dishGlyph(item)}</span>`);
     mount(box, h`<div class="pv">${preview(item.image_url)}</div>
       <div><b>Dish photo</b><div class="small muted" style="margin:2px 0 8px">Take a photo with your phone camera or choose one from your gallery (JPG, PNG or WebP, up to 8 MB).</div>
       <label class="btn sm brass">📷 Upload photo<input type="file" accept="image/*"></label> <span class="small muted" data-name></span></div>`);
@@ -109,7 +109,7 @@ export default async function menu(page, { user }) {
     ];
     const body = document.createElement('div');
     const draw = () => mount(body, h`<p class="small muted" style="margin-top:0">Replace any photo on the public website with your own. Use bright, landscape photos for the best result.</p>
-      <div class="slots">${slots.map((s) => h`<div class="slot" data-slot="${s.slot}"><div class="pv"><img src="${s.src}" alt=""></div>
+      <div class="slots">${slots.map((s) => h`<div class="slot" data-slot="${s.slot}"><div class="pv"><img src="${sized(s.src, 500)}" alt=""></div>
         <div class="meta"><b class="small">${s.title}</b><span class="actions">
           <label class="btn sm brass">Upload<input type="file" accept="image/*" data-up="${s.slot}"></label>
           ${s.custom ? h`<button type="button" class="btn sm" data-reset="${s.slot}">Reset</button>` : ''}</span></div></div>`)}</div>`);

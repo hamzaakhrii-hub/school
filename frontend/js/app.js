@@ -38,10 +38,10 @@ const ROUTES = {
   ai: { title: 'AI Insights', icon: 'ai', roles: M, view: 'ai', group: 'Intelligence' },
   users: { title: 'Users & Roles', icon: 'users', roles: ['admin'], view: 'users', group: 'Administration' },
   settings: { title: 'Settings & Audit', icon: 'set', roles: ['admin'], view: 'settings', group: 'Administration' },
-  order: { title: 'Order Food', icon: 'home', roles: ['customer'], view: 'shop', group: 'RestoLux' },
-  'my-orders': { title: 'My Orders', icon: 'orders', roles: ['customer'], view: 'myorders', group: 'RestoLux' },
-  'my-reservations': { title: 'Book a Table', icon: 'res', roles: ['customer'], view: 'reservations', group: 'RestoLux' },
-  'my-reviews': { title: 'My Reviews', icon: 'rev', roles: ['customer'], view: 'reviews', group: 'RestoLux' },
+  order: { title: 'Order Food', icon: 'home', roles: ['customer'], view: 'shop', group: 'Lazeez' },
+  'my-orders': { title: 'My Orders', icon: 'orders', roles: ['customer'], view: 'myorders', group: 'Lazeez' },
+  'my-reservations': { title: 'Book a Table', icon: 'res', roles: ['customer'], view: 'reservations', group: 'Lazeez' },
+  'my-reviews': { title: 'My Reviews', icon: 'rev', roles: ['customer'], view: 'reviews', group: 'Lazeez' },
   profile: { title: 'My Profile', icon: 'user', roles: ['admin', 'manager', 'waiter', 'chef', 'customer'], view: 'profile', group: 'Account' },
   home: { title: 'Public Website', icon: 'globe', roles: ['admin', 'manager', 'waiter', 'chef', 'customer'], view: 'landing', group: 'Account' },
 };
@@ -65,7 +65,7 @@ function shell(user, active) {
   });
   mount(app, h`<div class="shell">
     <aside class="sidebar" aria-label="Main navigation">
-      <a class="brand" href="#/${HOME[user.role]}"><img src="/img/logo.svg" alt=""><span><b>RestoLux</b><small>Restaurant OS</small></span></a>
+      <a class="brand" href="#/${HOME[user.role]}"><img src="/img/logo.svg" alt=""><span><b>Lazeez</b><small>Restaurant Manager</small></span></a>
       <nav class="nav">${Object.entries(groups).map(([g, items]) => h`<div class="group">${g}</div>${items.map(([k, r]) =>
         h`<a href="#/${k}" class="${k === active ? 'active' : ''}">${icon(r.icon)}<span>${r.title}</span></a>`)}`)}</nav>
       <div class="side-user"><div class="avatar">${initials(user.name)}</div>
@@ -74,7 +74,7 @@ function shell(user, active) {
       <button class="logout-btn" data-logout>${icon('out')}<span>Sign out</span></button>
     </aside>
     <div class="main">
-      <div class="topbar"><button id="navtoggle" aria-label="Open menu">☰</button><b>RestoLux</b>
+      <div class="topbar"><button id="navtoggle" aria-label="Open menu">☰</button><b>Lazeez</b>
         <button class="top-logout" data-logout aria-label="Sign out">${icon('out')}<span>Sign out</span></button></div>
       <main class="page" id="page"></main>
     </div>
@@ -90,7 +90,18 @@ export function logout() {
   go('home');
 }
 
+function hideLoader() {
+  const el = document.getElementById('lz-loader');
+  if (!el || el.classList.contains('done')) return;
+  el.classList.add('done');
+  setTimeout(() => el.remove(), 600);
+}
+
 async function route() {
+  try { await routeInner(); } finally { hideLoader(); }
+}
+
+async function routeInner() {
   if (cleanup) { try { cleanup(); } catch { /* ignore */ } cleanup = null; }
   const { name, params } = parseHash();
   const user = session.user;
@@ -118,14 +129,14 @@ async function route() {
   } else {
     document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#/${name}`));
   }
-  document.title = `${r.title} · RestoLux`;
+  document.title = `${r.title} · Lazeez`;
   // A fresh container per navigation: a slower, older page that finishes loading late
   // writes into its own detached element instead of overwriting the current page.
   const page = document.createElement('main');
   page.className = 'page';
   page.id = 'page';
   $('#page').replaceWith(page);
-  mount(page, h`<div class="muted">Loading…</div>`);
+  mount(page, h`<div class="page-loader" role="status"><span class="ring"></span><span>Loading…</span></div>`);
   try {
     const mod = await import(`./views/${r.view}.js`);
     cleanup = (await mod.default(page, { user, params, route: name })) || null;

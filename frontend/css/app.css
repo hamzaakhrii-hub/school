@@ -504,3 +504,13 @@ tr:hover .dish-row .thumb img { transform: scale(1.12); }
 .top-logout { margin-left: auto; display: inline-flex !important; align-items: center; gap: 6px; font: 600 13px var(--sans) !important;
   border: 1px solid rgba(255,255,255,.25) !important; border-radius: 8px; padding: 6px 10px !important; }
 .top-logout:hover { background: #b4462f !important; border-color: #b4462f !important; }
+
+[hidden] { display: none !important; }
+
+/* ---- page loader (between pages) */
+.page-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 50vh; color: var(--ink-3); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.page-loader .ring { width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(180,140,70,.18); border-top-color: var(--brass-2, #c9a45c);
+  animation: pl-spin .8s linear infinite; position: relative; }
+.page-loader .ring::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: url(/img/logo.svg) center / contain no-repeat; animation: pl-spin .8s linear infinite reverse; }
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .page-loader .ring, .page-loader .ring::after { animation-duration: 3s; } }

@@ -24,7 +24,7 @@ def test_malformed_json(client, auth):
 
 def test_spa_served(client):
     res = client.get("/")
-    assert res.status_code == 200 and b"RestoLux" in res.data
+    assert res.status_code == 200 and b"Lazeez" in res.data
 
 
 def test_audit_log_records_actions(client, auth):
@@ -44,3 +44,28 @@ def test_public_site_and_real_photos(client):
     assert len(set(urls)) == len(urls)
     hero_file = site["photos"]["hero"].rsplit("/", 1)[1]
     assert all(hero_file not in u for u in urls)
+
+
+def test_static_files_are_gzipped_and_cached(client):
+    res = client.get("/js/app.js", headers={"Accept-Encoding": "gzip"})
+    assert res.headers["Content-Encoding"] == "gzip"
+    import gzip
+    assert b"import" in gzip.decompress(res.data)
+    assert "stale-while-revalidate" in res.headers["Cache-Control"]
+    assert client.get("/").headers["Cache-Control"] == "no-cache"
+
+
+def test_demo_accounts_can_be_switched_off(app, client):
+    from app import db as dbm
+    from app.seed import disable_demo_accounts
+    with app.app_context():
+        disable_demo_accounts(dbm.get_db())
+    # sample staff and customers can no longer sign in; the admin still can
+    res = client.post("/api/auth/login", json={"email": "waiter@restolux.pk", "password": "Waiter@123"})
+    assert res.status_code in (401, 403)
+    res = client.post("/api/auth/login", json={"email": "customer@restolux.pk", "password": "Customer@123"})
+    assert res.status_code in (401, 403)
+    assert client.post("/api/auth/login", json={"email": "admin@restolux.pk", "password": "Admin@123"}).status_code == 200
+    # public reviews only come from active accounts, so sample reviews disappear
+    pub = client.get("/api/reviews/public").json
+    assert pub["items"] == [] and pub["stats"]["count"] == 0

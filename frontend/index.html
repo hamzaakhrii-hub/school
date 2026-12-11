@@ -3,14 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="RestoLux — Smart Restaurant Management Platform">
-  <title>RestoLux — Smart Restaurant Management</title>
+  <meta name="description" content="Lazeez — fine Pakistani dining in Lahore. Order online or book a table.">
+  <meta name="theme-color" content="#08080a">
+  <title>Lazeez — Fine Pakistani Dining</title>
   <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/logo.svg">
+  <link rel="modulepreload" href="/js/app.js">
+  <link rel="modulepreload" href="/js/api.js">
+  <link rel="modulepreload" href="/js/ui.js">
+  <link rel="modulepreload" href="/js/views/landing.js">
+  <style>
+    /* First paint: the brand loader is styled inline so it shows before any CSS file arrives. */
+    html, body { margin: 0; background: #08080a; }
+    .lz-loader { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #1c1711, #08080a 65%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; transition: opacity .5s ease, visibility .5s; }
+    .lz-loader.done { opacity: 0; visibility: hidden; }
+    .lz-loader .in { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .lz-mark { position: relative; width: 112px; height: 112px; }
+    .lz-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .lz-ring { animation: lzspin 1.6s linear infinite; transform-origin: 50% 50%; }
+    .lz-steam path { stroke-dasharray: 16; stroke-dashoffset: 16; animation: lzsteam 1.8s ease-in-out infinite; }
+    .lz-steam path:nth-child(2) { animation-delay: .25s; } .lz-steam path:nth-child(3) { animation-delay: .5s; }
+    .lz-word { font-family: "Didot", "Bodoni 72", "Playfair Display", "Iowan Old Style", Palatino, Georgia, serif; font-size: 34px; letter-spacing: .08em; color: #f5efe4; }
+    .lz-tag { margin-top: -14px; font-size: 10px; letter-spacing: .42em; text-transform: uppercase; color: #c9a45c; }
+    .lz-bar { width: 150px; height: 2px; background: rgba(233,214,170,.15); overflow: hidden; border-radius: 2px; }
+    .lz-bar i { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, transparent, #e8cd8e, transparent); animation: lzbar 1.2s ease-in-out infinite; }
+    @keyframes lzspin { to { transform: rotate(360deg); } }
+    @keyframes lzsteam { 0% { stroke-dashoffset: 16; opacity: 0; } 40% { opacity: 1; } 100% { stroke-dashoffset: -16; opacity: 0; } }
+    @keyframes lzbar { from { transform: translateX(-110%); } to { transform: translateX(280%); } }
+    @media (prefers-reduced-motion: reduce) { .lz-ring, .lz-steam path, .lz-bar i { animation: none; stroke-dashoffset: 0; } }
+  </style>
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
-  <div id="app" aria-live="polite"><div class="boot">Loading RestoLux…</div></div>
+  <div class="lz-loader" id="lz-loader" role="status" aria-label="Loading Lazeez">
+    <div class="in">
+      <div class="lz-mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs><linearGradient id="lzl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d79c"/><stop offset=".55" stop-color="#c9a45c"/><stop offset="1" stop-color="#9c7a3a"/></linearGradient></defs>
+          <circle cx="32" cy="32" r="29" fill="none" stroke="rgba(233,214,170,.14)" stroke-width="1.2"/>
+          <circle class="lz-ring" cx="32" cy="32" r="29" fill="none" stroke="url(#lzl)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="40 142"/>
+          <g class="lz-steam" fill="none" stroke="url(#lzl)" stroke-width="2" stroke-linecap="round">
+            <path d="M25 22c-2.4-2.6 2.4-4.6 0-7.4"/><path d="M32 21c-2.6-3 2.6-5.2 0-8.4"/><path d="M39 22c-2.4-2.6 2.4-4.6 0-7.4"/></g>
+          <path d="M15.5 30h33c0 9.4-7.4 16.6-16.5 16.6S15.5 39.4 15.5 30z" fill="url(#lzl)"/>
+          <path d="M13.5 30h37M24 50.5h16" stroke="url(#lzl)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M28.5 33.5v7.2h7.5" fill="none" stroke="#08080a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="lz-word">Lazeez</div>
+      <div class="lz-tag">Fine Pakistani Dining</div>
+      <div class="lz-bar"><i></i></div>
+    </div>
+  </div>
+  <div id="app" aria-live="polite"></div>
   <div id="toasts" role="status" aria-live="polite"></div>
   <script type="module" src="/js/app.js"></script>
 </body>

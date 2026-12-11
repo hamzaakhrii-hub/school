@@ -1,5 +1,5 @@
 """Restaurant settings and audit trail."""
-from flask import Blueprint, request
+from flask import current_app, Blueprint, request
 
 from .. import db
 from ..security import MANAGEMENT, ApiError, audit, auth_required, body, page_args, validate
@@ -31,6 +31,7 @@ def site():
             "custom_photos": {k: bool(settings.get(f"photo_{k}")) for k in SITE_PHOTOS},
             "credits": credits(),
             "gallery": gallery,
+            "demo_accounts": bool(current_app.config.get("DEMO_ACCOUNTS", True)),
             "stats": {"dishes": db.scalar("SELECT COUNT(*) FROM menu_items WHERE is_deleted = 0 AND is_available = 1"),
                       "tables": db.scalar("SELECT COUNT(*) FROM dining_tables")}}
 

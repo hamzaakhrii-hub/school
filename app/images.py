@@ -75,7 +75,7 @@ GALLERY = [
     ("Hyderabadi Chicken Biryani.jpg", "Dum Biryani", "Layered basmati, slow-cooked on dum"),
     ("Gourmet Chef (Unsplash).jpg", "Chef's Table", "Plated with care"),
     ("Burger, Fries, and Juice (Unsplash).jpg", "Meal Deals", "Burger, fries and a cold drink"),
-    ("Dinner at a bistro (Unsplash).jpg", "Evenings at RestoLux", "Warm light, good company"),
+    ("Dinner at a bistro (Unsplash).jpg", "Evenings at Lazeez", "Warm light, good company"),
 ]
 
 MANAGED_PREFIX = "/photos/"

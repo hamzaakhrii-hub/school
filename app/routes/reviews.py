@@ -39,11 +39,13 @@ def list_reviews():
 @bp.get("/reviews/public")
 def public_reviews():
     items = db.rows("""SELECT r.rating, r.comment, r.created_at, u.name AS customer_name FROM reviews r
-                       LEFT JOIN users u ON u.id = r.customer_id
-                       WHERE r.rating >= 4 ORDER BY r.created_at DESC LIMIT 6""")
+                       JOIN users u ON u.id = r.customer_id
+                       WHERE r.rating >= 4 AND u.is_active = 1 ORDER BY r.created_at DESC LIMIT 6""")
     for i in items:  # show first name only
         i["customer_name"] = (i["customer_name"] or "Guest").split()[0]
-    stats = db.row("SELECT COUNT(*) AS count, ROUND(AVG(rating), 2) AS average FROM reviews")
+    # Only reviews from active accounts are shown publicly (sample accounts are excluded once disabled).
+    stats = db.row("""SELECT COUNT(*) AS count, ROUND(AVG(r.rating), 2) AS average FROM reviews r
+                      JOIN users u ON u.id = r.customer_id WHERE u.is_active = 1""")
     return {"items": items, "stats": stats}
 
 

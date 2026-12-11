@@ -13,7 +13,7 @@ from .images import LEGACY_PREFIX, MANAGED_PREFIX, dish_photo
 from .security import hash_password
 
 DEFAULT_SETTINGS = {
-    "restaurant_name": "RestoLux",
+    "restaurant_name": "Lazeez",
     "address": "Main Boulevard, Gulberg III, Lahore",
     "phone": "042-111-000-000",
     "ntn": "",
@@ -150,7 +150,7 @@ def ensure_base_data(conn, config):
         cur.execute("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", (k, v))
     if not cur.execute("SELECT 1 FROM users WHERE role = 'admin'").fetchone():
         cur.execute("INSERT INTO users (name, email, password_hash, role) VALUES (?,?,?, 'admin')",
-                    ("RestoLux Admin", config["ADMIN_EMAIL"].lower(), hash_password(config["ADMIN_PASSWORD"])))
+                    ("Lazeez Admin", config["ADMIN_EMAIL"].lower(), hash_password(config["ADMIN_PASSWORD"])))
     # Give existing dishes without a picture their real photo (never overwrites a custom image).
     # Also refresh photos this app assigned earlier (custom images uploaded by staff are left alone).
     for (mid, name) in cur.execute(
@@ -161,6 +161,28 @@ def ensure_base_data(conn, config):
     conn.commit()
     if config.get("SEED_DEMO_DATA") and not cur.execute("SELECT 1 FROM menu_items").fetchone():
         seed_demo(conn)
+    # One-time rename of the restaurant brand.
+    cur.execute("UPDATE settings SET value = 'Lazeez' WHERE key = 'restaurant_name' AND value = 'RestoLux'")
+    if not config.get("DEMO_ACCOUNTS", True):
+        disable_demo_accounts(conn)
+    conn.commit()
+
+
+DEMO_EMAILS = [s[1] for s in STAFF] + ["customer@restolux.pk"]
+
+
+def disable_demo_accounts(conn):
+    """Switch off the sample staff and customer logins (their past orders stay for reports).
+
+    Runs once; afterwards an admin can re-activate any account from the Users page."""
+    cur = conn.cursor()
+    if cur.execute("SELECT 1 FROM settings WHERE key = 'demo_accounts_disabled'").fetchone():
+        return
+    marks = ",".join("?" * len(DEMO_EMAILS))
+    cur.execute(f"UPDATE users SET is_active = 0 WHERE role != 'admin' AND (email IN ({marks}) OR email LIKE '%@example.com')",
+                DEMO_EMAILS)
+    cur.execute("INSERT INTO settings (key, value) VALUES ('demo_accounts_disabled', '1')")
+    conn.commit()
 
 
 def seed_demo(conn, days=120, rng_seed=42):

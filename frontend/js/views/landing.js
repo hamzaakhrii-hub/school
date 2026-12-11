@@ -1,7 +1,7 @@
 // Public website — premium black & gold design.
 // Sections: hero + booking bar, marquee, about, signature dishes, chef, menu, quote, gallery, testimonials, reservation, footer.
 import { api, session } from '../api.js';
-import { $, $$, dishGlyph, h, modal, money, mount } from '../ui.js';
+import { $, $$, dishGlyph, h, modal, money, mount, sized, srcset } from '../ui.js';
 
 const I = {
   arrow: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>`,
@@ -13,8 +13,9 @@ const I = {
 };
 const ornament = h`<svg class="ornament" viewBox="0 0 120 14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 7h46M74 7h46" stroke-width="1"/><path d="M60 1l6 6-6 6-6-6z" stroke-width="1.2"/></svg>`;
 
-const img = (src, alt, glyph, cls = '', eager = false) => (src
-  ? h`<img src="${src}" alt="${alt}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" class="${cls}" data-glyph="${glyph || ''}">`
+// `sizes` tells the browser how wide the picture is shown, so it picks the smallest file that looks sharp.
+const img = (src, alt, glyph, cls = '', eager = false, sizes = '(max-width: 860px) 100vw, 33vw', widths) => (src
+  ? h`<img src="${sized(src, 960)}" srcset="${srcset(src, widths)}" sizes="${sizes}" alt="${alt}" loading="${eager ? 'eager' : 'lazy'}" fetchpriority="${eager ? 'high' : 'auto'}" decoding="async" class="${cls}" data-glyph="${glyph || ''}">`
   : h`<span class="glyph">${glyph || '🍽'}</span>`);
 
 const isCustomer = () => session.user?.role === 'customer';
@@ -31,7 +32,7 @@ export default async function landing(root) {
   ]);
   const s = site.settings;
   const P = site.photos;
-  const name = s.restaurant_name || 'RestoLux';
+  const name = s.restaurant_name || 'Lazeez';
   const byId = new Map(menu.map((m) => [m.id, m]));
   const SIDE_CATS = ['Sides', 'Breads', 'Drinks'];
   const mains = menu.filter((m) => !SIDE_CATS.includes(m.category_name));
@@ -66,7 +67,7 @@ export default async function landing(root) {
   </div></header>
 
   <section class="lhero" id="top">
-    <div class="bg">${img(P.hero, 'Guests dining in a warmly lit restaurant', '', '', true)}</div>
+    <div class="bg">${img(P.hero, 'Guests dining in a warmly lit restaurant', '', '', true, '100vw', [960, 1280, 1920])}</div>
     <div class="wrap">
       <span class="eyebrow rv">Lahore · Fine Pakistani Dining</span>
       <h1 class="rv d1">A taste of<br><em>tradition,</em> served<br>in luxury.</h1>
@@ -76,7 +77,7 @@ export default async function landing(root) {
         <a class="lbtn ghost" href="#menu" data-scroll="menu">Explore the Menu</a>
       </div>
       <div class="hero-meta rv d4">
-        <div><b>${rating ?? '4.8'}</b><span>Guest rating</span></div>
+        ${rating ? h`<div><b>${rating}</b><span>Guest rating</span></div>` : h`<div><b>100%</b><span>Halal & fresh</span></div>`}
         <div><b>${site.stats.dishes}+</b><span>Signature dishes</span></div>
         <div><b>${site.stats.tables}</b><span>Tables & family halls</span></div>
       </div>
@@ -163,7 +164,7 @@ export default async function landing(root) {
   ${site.gallery?.length ? h`<section class="sec" id="gallery"><div class="wrap">
     <div class="sec-head center"><span class="eyebrow both rv">Gallery</span><h2 class="title rv d1">Moments at <em>${name}</em></h2>${ornament}</div>
     <div class="lgallery">${site.gallery.map((g, i) => h`<figure class="gitem rv d${(i % 3) + 1} g${i}">
-      ${img(g.src, g.title, '🍽')}<figcaption><b>${g.title}</b><span>${g.text}</span></figcaption></figure>`)}</div>
+      ${img(g.src, g.title, '🍽', '', false, '(max-width: 860px) 100vw, 50vw')}<figcaption><b>${g.title}</b><span>${g.text}</span></figcaption></figure>`)}</div>
   </div></section>` : ''}
 
   ${goodReviews.length ? h`<section class="sec alt" id="reviews"><div class="wrap">
@@ -257,7 +258,7 @@ export default async function landing(root) {
     box.className = 'slight';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', m.name);
     mount(box, h`<div class="box"><div class="big"><button class="close" aria-label="Close">×</button>
-      ${img(m.image_url ? m.image_url.replace(/^\/photos\/\d+\//, '/photos/1920/') : null, m.name, dishGlyph(m), '', true)}</div>
+      ${img(m.image_url, m.name, dishGlyph(m), '', true, '(max-width: 1100px) 100vw, 600px', [960, 1280, 1920])}</div>
       <div class="info"><div><span class="eyebrow">${m.category_name}${m.is_veg ? ' · Vegetarian' : ''}</span><h3>${m.name}</h3>
         <p>${m.description || ''}</p><p style="font-size:13px;color:var(--mute)">${'🌶'.repeat(m.spice_level) || 'Mild'} · ${m.prep_minutes} min${m.avg_rating ? ` · ★ ${m.avg_rating}` : ''}</p></div>
         <div><div class="pr">${money(m.price)}</div><a class="lbtn solid" href="${orderHref()}">Order Now ${I.arrow}</a></div></div></div>`);

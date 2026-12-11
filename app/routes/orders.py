@@ -371,7 +371,7 @@ def pay(oid):
 def invoice(oid):
     order = _load(oid)
     return {
-        "restaurant": {"name": db.get_setting("restaurant_name", "RestoLux"),
+        "restaurant": {"name": db.get_setting("restaurant_name", "Lazeez"),
                        "address": db.get_setting("address", ""),
                        "phone": db.get_setting("phone", ""),
                        "ntn": db.get_setting("ntn", "")},

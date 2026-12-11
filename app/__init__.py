@@ -1,10 +1,11 @@
 """RestoLux — Smart Restaurant Management Platform (Flask application factory)."""
 import logging
+import gzip
 import os
 import time
 from pathlib import Path
 
-from flask import Flask, g, jsonify, send_from_directory
+from flask import Flask, g, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
 
 from . import db
@@ -79,6 +80,34 @@ def create_app(config_object=Config, **overrides):
         )
         if app.config["ENV"] == "production":
             resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        return resp
+
+    # ------------------------------------------------------------ speed: caching + gzip
+    COMPRESSIBLE = ("text/", "application/json", "application/javascript", "image/svg+xml")
+
+    @app.after_request
+    def speed(resp):
+        path = request.path
+        if request.method == "GET" and resp.status_code == 200 and not path.startswith(("/api/", "/photos/", "/uploads/")):
+            if path.startswith(("/js/", "/css/")):
+                # short freshness, then serve from cache while checking for a new version in the background
+                resp.headers["Cache-Control"] = "public, max-age=300, stale-while-revalidate=604800"
+            elif path.startswith("/img/"):
+                resp.headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=604800"
+            else:
+                resp.headers["Cache-Control"] = "no-cache"
+        if ("gzip" in request.headers.get("Accept-Encoding", "") and resp.status_code == 200
+                and resp.mimetype and resp.mimetype.startswith(COMPRESSIBLE)
+                and "Content-Encoding" not in resp.headers):
+            resp.direct_passthrough = False
+            data = resp.get_data()
+            if len(data) > 1024:
+                resp.set_data(gzip.compress(data, compresslevel=6))
+                resp.headers["Content-Encoding"] = "gzip"
+                resp.headers["Content-Length"] = str(len(resp.get_data()))
+                resp.headers.add("Vary", "Accept-Encoding")
+                if resp.headers.get("ETag"):  # a compressed body needs its own validator
+                    resp.set_etag(resp.headers["ETag"].strip('"') + "-gz")
         return resp
 
     # ------------------------------------------------------------ health + frontend

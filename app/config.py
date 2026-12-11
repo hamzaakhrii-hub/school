@@ -22,6 +22,8 @@ class Config:
     MAX_CONTENT_LENGTH = 9 * 1024 * 1024  # allows photo uploads up to 8 MB
     PHOTO_PREWARM = os.environ.get("PHOTO_PREWARM", "true").lower() == "true"
     SEED_DEMO_DATA = _bool("SEED_DEMO_DATA", True)
+    # Set DEMO_ACCOUNTS=false for real use: sample logins are switched off and hidden.
+    DEMO_ACCOUNTS = _bool("DEMO_ACCOUNTS", True)
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@restolux.pk")
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Admin@123")
     LOGIN_MAX_ATTEMPTS = int(os.environ.get("LOGIN_MAX_ATTEMPTS", "5"))

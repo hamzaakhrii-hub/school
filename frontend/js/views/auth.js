@@ -1,5 +1,5 @@
 import { api, session } from '../api.js';
-import { $, field, h, mount, readForm, showErrors, toast } from '../ui.js';
+import { $, field, h, mount, readForm, showErrors, sized, toast } from '../ui.js';
 
 const ART = h`<section class="auth-art" id="art">
   <div class="auth-top"><img src="/img/logo.svg" alt="" width="44" height="44"><a href="#/home" class="back-site">← Back to website</a></div>
@@ -24,9 +24,10 @@ const DEMO = [
 async function artPhoto(root) {
   try {
     const site = await api('/site');
+    if (site.demo_accounts) root.querySelector('.demo')?.removeAttribute('hidden');
     const art = root.querySelector('#art');
     const pic = document.createElement('img');
-    pic.className = 'auth-photo'; pic.alt = ''; pic.src = site.photos.reserve || site.photos.story;
+    pic.className = 'auth-photo'; pic.alt = ''; pic.src = sized(site.photos.reserve || site.photos.story, innerWidth > 900 ? 1280 : 960);
     art.prepend(pic);
   } catch { /* decorative only */ }
 }
@@ -47,7 +48,7 @@ export function login(root) {
     <form id="f" novalidate>${fields.map((f) => field(f))}
       <button class="btn primary block" type="submit">Sign in</button></form>
     <p class="small muted" style="margin-top:16px">New customer? <a href="#/register">Create an account</a></p>
-    <div class="demo"><b class="small">Demo accounts</b><span class="small muted"> — tap to fill</span>
+    <div class="demo" hidden><b class="small">Demo accounts</b><span class="small muted"> — tap to fill</span>
       <div class="demo-grid">${DEMO.map(([r, e, p]) => h`<button type="button" class="btn sm" data-e="${e}" data-p="${p}">${r}</button>`)}</div></div>
   </div></section></div>`);
   artPhoto(root);

@@ -216,3 +216,9 @@ export function dishGlyph(item) {
   const hit = DISH_ICONS.find(([re]) => re.test(item.name || ''));
   return hit ? hit[1] : (CATEGORY_ICONS[item.category_name] || '🍽');
 }
+
+// Responsive photos: our self-hosted photos exist at 500, 960, 1280 and 1920 px wide,
+// so phones download a small copy and large screens a sharp one.
+const PHOTO_RE = /^\/photos\/\d+\//;
+export const sized = (url, w) => (url && PHOTO_RE.test(url) ? url.replace(PHOTO_RE, `/photos/${w}/`) : url);
+export const srcset = (url, widths = [500, 960, 1280]) => (url && PHOTO_RE.test(url) ? widths.map((w) => `${sized(url, w)} ${w}w`).join(', ') : '');

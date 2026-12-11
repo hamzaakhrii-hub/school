@@ -1,8 +1,8 @@
 // Shared menu picker + cart used by the staff POS and the customer ordering page.
 import { api } from '../api.js';
-import { $, dishGlyph, h, money, mount, onAction } from '../ui.js';
+import { $, dishGlyph, h, money, mount, onAction, sized, srcset } from '../ui.js';
 
-export const thumb = (item) => h`<div class="thumb">${item.image_url ? h`<img src="${item.image_url}" alt="${item.name}" loading="lazy" decoding="async" data-glyph="${dishGlyph(item)}">` : h`<span class="glyph">${dishGlyph(item)}</span>`}</div>`;
+export const thumb = (item) => h`<div class="thumb">${item.image_url ? h`<img src="${sized(item.image_url, 500)}" srcset="${srcset(item.image_url, [500, 960])}" sizes="(max-width: 700px) 50vw, 240px" alt="${item.name}" loading="lazy" decoding="async" data-glyph="${dishGlyph(item)}">` : h`<span class="glyph">${dishGlyph(item)}</span>`}</div>`;
 
 export async function orderBuilder(root, { mode, headerFields, onSubmit, personal }) {
   const [{ items: menu }, { items: categories }, settings] = await Promise.all([
