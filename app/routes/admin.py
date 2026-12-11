@@ -22,10 +22,15 @@ SETTINGS_SCHEMA = {
 def site():
     """Public website content: settings, hero/story photos and photo credits."""
     from ..images import GALLERY, SITE_PHOTOS, credits, photo_url
-    return {"settings": get_settings(),
-            "photos": {k: photo_url(v, 1400) for k, v in SITE_PHOTOS.items()},
+    settings = get_settings()
+    photos = {k: settings.get(f"photo_{k}") or photo_url(v, 1400) for k, v in SITE_PHOTOS.items()}
+    gallery = [{"slot": f"gallery{i}", "src": settings.get(f"photo_gallery{i}") or photo_url(f, 1400), "title": t, "text": d,
+                "custom": bool(settings.get(f"photo_gallery{i}"))} for i, (f, t, d) in enumerate(GALLERY)]
+    return {"settings": {k: v for k, v in settings.items() if not k.startswith("photo_")},
+            "photos": photos,
+            "custom_photos": {k: bool(settings.get(f"photo_{k}")) for k in SITE_PHOTOS},
             "credits": credits(),
-            "gallery": [{"src": photo_url(f, 1400), "title": t, "text": d} for f, t, d in GALLERY],
+            "gallery": gallery,
             "stats": {"dishes": db.scalar("SELECT COUNT(*) FROM menu_items WHERE is_deleted = 0 AND is_available = 1"),
                       "tables": db.scalar("SELECT COUNT(*) FROM dining_tables")}}
 

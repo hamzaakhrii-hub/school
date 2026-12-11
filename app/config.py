@@ -19,7 +19,7 @@ class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
     DATABASE_PATH = os.environ.get("DATABASE_PATH", str(BASE_DIR / "instance" / "restolux.db"))
     JWT_EXPIRES_MINUTES = int(os.environ.get("JWT_EXPIRES_MINUTES", "480"))
-    MAX_CONTENT_LENGTH = 1 * 1024 * 1024  # 1 MB request bodies
+    MAX_CONTENT_LENGTH = 9 * 1024 * 1024  # allows photo uploads up to 8 MB
     SEED_DEMO_DATA = _bool("SEED_DEMO_DATA", True)
     ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "admin@restolux.pk")
     ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Admin@123")

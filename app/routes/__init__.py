@@ -14,3 +14,6 @@ def register_blueprints(app):
     for bp in (auth_bp, users_bp, menu_bp, inventory_bp, tables_bp, reservations_bp,
                orders_bp, reviews_bp, analytics_bp, ai_bp, admin_bp):
         app.register_blueprint(bp, url_prefix="/api")
+
+    from .uploads import bp as uploads_bp  # serves /uploads/* and /api/... photo endpoints
+    app.register_blueprint(uploads_bp)

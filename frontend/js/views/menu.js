@@ -1,13 +1,13 @@
-import { api } from '../api.js';
+import { api, apiUpload } from '../api.js';
 import { thumb } from './_builder.js';
-import { $, badge, confirmDialog, emptyRow, errorToast, formModal, h, money, mount, onAction, toast } from '../ui.js';
+import { $, badge, confirmDialog, dishGlyph, emptyRow, errorToast, formModal, h, modal, money, mount, onAction, toast } from '../ui.js';
 
 export default async function menu(page, { user }) {
   const isMgr = ['admin', 'manager'].includes(user.role);
   let categories = [], items = [], ingredients = [];
   const state = { cat: '' };
   mount(page, h`<div class="page-head"><div><h1>Menu</h1><p>${isMgr ? 'Dishes, prices, recipes and categories.' : 'Mark dishes unavailable when the kitchen runs out.'}</p></div>
-    <div class="actions">${isMgr ? h`<button class="btn" data-action="cats">Categories</button><button class="btn primary" data-action="new">Add dish</button>` : ''}</div></div>
+    <div class="actions">${isMgr ? h`<button class="btn" data-action="sitephotos">Website photos</button><button class="btn" data-action="cats">Categories</button><button class="btn primary" data-action="new">Add dish</button>` : ''}</div></div>
     <div class="toolbar"><select id="cat" aria-label="Category"></select><input type="search" id="q" placeholder="Search dishes" aria-label="Search"></div>
     <div class="card"><div class="table-wrap"><table class="data"><thead><tr><th>Dish</th><th>Category</th><th class="right">Price</th><th>Rating</th><th>Available</th><th></th></tr></thead>
     <tbody id="rows"></tbody></table></div></div>`);
@@ -63,21 +63,81 @@ export default async function menu(page, { user }) {
   };
   if (isMgr) ingredients = (await api('/inventory')).items;
 
+  const photoPicker = (item) => {
+    const box = document.createElement('div');
+    box.className = 'photo-pick';
+    const preview = (src) => (src ? h`<img src="${src}" alt="">` : h`<span class="glyph">${dishGlyph(item)}</span>`);
+    mount(box, h`<div class="pv">${preview(item.image_url)}</div>
+      <div><b>Dish photo</b><div class="small muted" style="margin:2px 0 8px">Take a photo with your phone camera or choose one from your gallery (JPG, PNG or WebP, up to 8 MB).</div>
+      <label class="btn sm brass">📷 Upload photo<input type="file" accept="image/*"></label> <span class="small muted" data-name></span></div>`);
+    box.file = null;
+    box.querySelector('input').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      box.file = f;
+      mount(box.querySelector('.pv'), h`<img src="${URL.createObjectURL(f)}" alt="">`);
+      box.querySelector('[data-name]').textContent = f.name;
+    });
+    return box;
+  };
+
   const openItem = async (id) => {
     const item = id ? await api(`/menu/${id}`) : { is_available: true, category_id: categories[0]?.id };
     const editor = recipeEditor(item.recipe || []);
-    formModal({
-      title: id ? `Edit ${item.name}` : 'Add dish', fields: itemFields(), values: item, wide: true, extra: editor,
+    const picker = photoPicker(item);
+    const extra = document.createElement('div');
+    extra.append(picker, editor);
+    const m = formModal({
+      title: id ? `Edit ${item.name}` : 'Add dish', fields: itemFields(), values: item, wide: true, extra,
       onSubmit: async (v) => {
         const body = { ...v, category_id: Number(v.category_id), spice_level: Number(v.spice_level), recipe: editor.read(), image_url: v.image_url || null };
-        await api(id ? `/menu/${id}` : '/menu', { method: id ? 'PATCH' : 'POST', body });
+        if (picker.file) delete body.image_url;
+        const saved = await api(id ? `/menu/${id}` : '/menu', { method: id ? 'PATCH' : 'POST', body });
+        if (picker.file) await apiUpload(`/menu/${saved.id}/photo`, picker.file);
         toast(id ? 'Dish updated' : 'Dish added', 'success'); load();
       },
     });
+    m.body.querySelector('form').prepend(picker); // photo first, it is what people change most
+  };
+
+  const sitePhotos = async () => {
+    const site = await api('/site');
+    const slots = [
+      { slot: 'hero', title: 'Home page main photo', src: site.photos.hero, custom: site.custom_photos.hero },
+      { slot: 'story', title: 'Our Story photo', src: site.photos.story, custom: site.custom_photos.story },
+      ...site.gallery.map((g) => ({ slot: g.slot, title: `Gallery: ${g.title}`, src: g.src, custom: g.custom })),
+    ];
+    const body = document.createElement('div');
+    const draw = () => mount(body, h`<p class="small muted" style="margin-top:0">Replace any photo on the public website with your own. Use bright, landscape photos for the best result.</p>
+      <div class="slots">${slots.map((s) => h`<div class="slot" data-slot="${s.slot}"><div class="pv"><img src="${s.src}" alt=""></div>
+        <div class="meta"><b class="small">${s.title}</b><span class="actions">
+          <label class="btn sm brass">Upload<input type="file" accept="image/*" data-up="${s.slot}"></label>
+          ${s.custom ? h`<button type="button" class="btn sm" data-reset="${s.slot}">Reset</button>` : ''}</span></div></div>`)}</div>`);
+    draw();
+    body.addEventListener('change', async (e) => {
+      const slot = e.target.dataset.up; const f = e.target.files?.[0]; if (!slot || !f) return;
+      try {
+        const r = await apiUpload(`/site-photos/${slot}`, f);
+        const s = slots.find((x) => x.slot === slot); s.src = r.url; s.custom = true; draw();
+        toast('Website photo updated', 'success');
+      } catch (err) { errorToast(err); }
+    });
+    body.addEventListener('click', async (e) => {
+      const slot = e.target.closest('[data-reset]')?.dataset.reset; if (!slot) return;
+      try {
+        await api(`/site-photos/${slot}`, { method: 'DELETE' });
+        const fresh = await api('/site');
+        const s = slots.find((x) => x.slot === slot);
+        const g = fresh.gallery.find((x) => x.slot === slot);
+        s.src = g ? g.src : fresh.photos[slot]; s.custom = false; draw();
+        toast('Default photo restored');
+      } catch (err) { errorToast(err); }
+    });
+    modal({ title: 'Website photos', body, wide: true, actions: [{ label: 'Done', cls: 'primary' }] });
   };
 
   onAction(page, {
     new: () => openItem(null).catch(errorToast),
+    sitephotos: () => sitePhotos().catch(errorToast),
     edit: (el) => openItem(Number(el.dataset.id)).catch(errorToast),
     del: async (el) => {
       const it = items.find((i) => i.id === Number(el.dataset.id));

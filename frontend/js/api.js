@@ -50,3 +50,17 @@ export const qs = (params) => {
   const s = p.toString();
   return s ? `?${s}` : '';
 };
+
+/** Upload one image file as multipart form data. */
+export async function apiUpload(path, file) {
+  const form = new FormData();
+  form.append('photo', file);
+  const headers = {};
+  if (session.token) headers.Authorization = `Bearer ${session.token}`;
+  let res;
+  try { res = await fetch(`/api${path}`, { method: 'POST', headers, body: form }); }
+  catch { throw new ApiError(0, 'Upload failed. Check your connection.'); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, data?.error?.message || 'Upload failed', data?.error?.details);
+  return data;
+}

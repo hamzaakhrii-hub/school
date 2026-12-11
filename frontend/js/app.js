@@ -117,12 +117,18 @@ async function route() {
     document.querySelectorAll('.nav a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#/${name}`));
   }
   document.title = `${r.title} · RestoLux`;
-  const page = $('#page');
+  // A fresh container per navigation: a slower, older page that finishes loading late
+  // writes into its own detached element instead of overwriting the current page.
+  const page = document.createElement('main');
+  page.className = 'page';
+  page.id = 'page';
+  $('#page').replaceWith(page);
   mount(page, h`<div class="muted">Loading…</div>`);
   try {
     const mod = await import(`./views/${r.view}.js`);
     cleanup = (await mod.default(page, { user, params, route: name })) || null;
   } catch (err) {
+    console.error(err);
     mount(page, h`<div class="card card-pad"><h2>Could not load this page</h2><p class="muted">${err.message}</p></div>`);
   }
   window.scrollTo(0, 0);

@@ -473,3 +473,21 @@ tr:hover .dish-row .thumb img { transform: scale(1.12); }
   #personal .dish { flex: 0 0 78%; }
   #personal .dish .thumb .glyph { font-size: 96px; }
 }
+
+/* ---------- photo upload */
+.photo-pick { display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px dashed var(--line-strong); border-radius: 14px; margin-bottom: 14px; background: var(--surface-2); transition: border-color .2s, background .2s; }
+.photo-pick:hover { border-color: var(--ember); background: #fdf6ee; }
+.photo-pick .pv { width: 120px; height: 96px; border-radius: 12px; overflow: hidden; flex: none; background: linear-gradient(135deg, #3a3026, #1c1813); display: grid; place-items: center; position: relative; }
+.photo-pick .pv img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.photo-pick .pv .glyph { font-size: 40px; position: static; }
+.photo-pick input[type=file] { display: none; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.slot { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); transition: transform .3s var(--ease), box-shadow .3s; }
+.slot:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.slot .pv { aspect-ratio: 16/10; position: relative; background: linear-gradient(135deg, #3a3026, #1c1813); display: grid; place-items: center; overflow: hidden; }
+.slot .pv img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; transition: transform .6s var(--ease); }
+.slot:hover .pv img { transform: scale(1.06); }
+.slot .meta { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.slot input[type=file] { display: none; }
+
+@media (max-width: 820px) { #toasts { top: 64px; bottom: auto; left: 12px; right: 12px; } .toast { max-width: none; } }
