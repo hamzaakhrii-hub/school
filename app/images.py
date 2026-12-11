@@ -1,0 +1,63 @@
+"""Real dish photographs from Wikimedia Commons (free licences: CC BY / CC BY-SA / public domain).
+
+Images are served by Wikimedia's Special:FilePath endpoint, which redirects to a resized
+thumbnail. Each photo's author and licence are on its Commons file page (see `credits()`),
+and the public website links to them in its "Photo credits" section.
+"""
+from urllib.parse import quote
+
+COMMONS = "https://commons.wikimedia.org/wiki/"
+
+DISH_PHOTOS = {
+    "Chicken Corn Soup": "An aesthetic Chicken Sweetcorn soup.jpg",
+    "Chapli Kebab": "Peshawari Chapli Kabab by Chef Nina.jpg",
+    "Seekh Kebab": "Mutton Seekh Kabab.JPG",
+    "Chicken Karahi": "Chicken Karahi in Pakistan.jpg",
+    "Mutton Karahi": "Mutton Karahi.JPG",
+    "Chicken Tikka": "Chickentikka2.jpg",
+    "Malai Boti": "Chicken Malai Boti.JPG",
+    "Chicken Biryani": "Hyderabadi Chicken Biryani.jpg",
+    "Beef Pulao": "Punjabi pullao.JPG",
+    "Zinger Burger": "Fried chicken Burger in Milan, Italy.jpg",
+    "Club Sandwich": "Club Sandwich With Fries.jpg",
+    "French Fries": "Schale mit einer Portion Pommes frites.JPG",
+    "Daal Makhni": "Dal Makhani 01.jpg",
+    "Mix Vegetable": "Tawa sabji.jpg",
+    "Roti": "Tandoori rotti.jpg",
+    "Garlic Naan": "Butter Garlic Naan.jpg",
+    "Butter Naan": "Butter Naan 2.jpg",
+    "Raita": "Cucumber Mint Raita.jpg",
+    "Fresh Salad": "Kachumber Salad.JPG",
+    "Mint Margarita": "Mint lemonade.jpg",
+    "Sweet Lassi": "Lassi 4.jpg",
+    "Soft Drink": "Glass cola.jpg",
+    "Doodh Patti Chai": "Doodh Patti Chai.JPG",
+    "Gulab Jamun": "Gulab Jamun.jpg",
+    "Kheer": "Kheer Rice Pudding Indian Sweet Buffalo New York.jpg",
+}
+
+SITE_PHOTOS = {
+    "hero": "Boneless chicken karahi with naan.jpg",
+    "story": "Pakistani gobi aloo, seekh kebab, and beef karahi.jpg",
+}
+
+
+def _key(filename):
+    return quote(filename.replace(" ", "_"))
+
+
+def photo_url(filename, width=1280):
+    return f"{COMMONS}Special:FilePath/{_key(filename)}?width={width}"
+
+
+def dish_photo(name, width=1280):
+    f = DISH_PHOTOS.get(name)
+    return photo_url(f, width) if f else None
+
+
+MANAGED_PREFIX = f"{COMMONS}Special:FilePath/"
+
+
+def credits():
+    files = sorted(set(DISH_PHOTOS.values()) | set(SITE_PHOTOS.values()))
+    return [{"file": f, "source": f"{COMMONS}File:{_key(f)}"} for f in files]
