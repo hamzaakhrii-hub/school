@@ -82,6 +82,13 @@ export default async function landing(root) {
     </div>
   </div><div class="scroll-cue" aria-hidden="true"></div></section>
 
+  ${site.gallery?.length ? h`<section class="section" id="gallery" style="padding-bottom:40px"><div class="wrap">
+    <div class="section-head"><div><span class="eyebrow reveal">Food Gallery</span><h2 class="reveal d1">A feast for every craving</h2></div>
+      <p class="reveal d2">From smoky kebabs to dum biryani and crispy fast food, here is a taste of what comes out of our kitchen.</p></div>
+    <div class="sgallery">${site.gallery.map((g, i) => h`<figure class="gtile reveal d${(i % 3) + 1} g${i}">
+      ${img(g.src, g.title, '🍽')}<figcaption><b>${g.title}</b><span>${g.text}</span></figcaption></figure>`)}</div>
+  </div></section>` : ''}
+
   ${picks.length ? h`<section class="section" id="picks"><div class="wrap">
     <div class="section-head"><div><span class="eyebrow reveal">Chef's Picks</span><h2 class="reveal d1">Our guests' favourites</h2></div>
       <p class="reveal d2">Ranked live by what our guests order most — updated automatically from real orders.</p></div>

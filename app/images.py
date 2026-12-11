@@ -16,11 +16,11 @@ DISH_PHOTOS = {
     "Mutton Karahi": "Mutton Karahi.JPG",
     "Chicken Tikka": "Chickentikka2.jpg",
     "Malai Boti": "Chicken Malai Boti.JPG",
-    "Chicken Biryani": "Hyderabadi Chicken Biryani.jpg",
+    "Chicken Biryani": "The art of \"BIRYANI\".jpg",
     "Beef Pulao": "Punjabi pullao.JPG",
     "Zinger Burger": "Fried chicken Burger in Milan, Italy.jpg",
     "Club Sandwich": "Club Sandwich With Fries.jpg",
-    "French Fries": "Schale mit einer Portion Pommes frites.JPG",
+    "French Fries": "Truffle Fries (Unsplash).jpg",
     "Daal Makhni": "Dal Makhani 01.jpg",
     "Mix Vegetable": "Tawa sabji.jpg",
     "Roti": "Tandoori rotti.jpg",
@@ -55,9 +55,19 @@ def dish_photo(name, width=1280):
     return photo_url(f, width) if f else None
 
 
+# Large showcase photos for the website's food gallery (none repeats a dish photo).
+GALLERY = [
+    ("Fast Food for Lunch (Unsplash).jpg", "Burgers & Fries", "Crispy, juicy and made to order"),
+    ("Hyderabadi Chicken Biryani.jpg", "Dum Biryani", "Layered basmati, slow-cooked on dum"),
+    ("Pakistani Food Beef Kabobs.jpg", "Charcoal Kebabs", "Straight off the coals"),
+    ("Naan and Curry 01.jpg", "Curry & Naan", "Fresh from the tandoor"),
+    ("Burger, Fries, and Juice (Unsplash).jpg", "Meal Deals", "Burger, fries and a cold drink"),
+    ("Indian dinner at curry house.jpg", "Family Dinners", "Big plates to share"),
+]
+
 MANAGED_PREFIX = f"{COMMONS}Special:FilePath/"
 
 
 def credits():
-    files = sorted(set(DISH_PHOTOS.values()) | set(SITE_PHOTOS.values()))
+    files = sorted(set(DISH_PHOTOS.values()) | set(SITE_PHOTOS.values()) | {g[0] for g in GALLERY})
     return [{"file": f, "source": f"{COMMONS}File:{_key(f)}"} for f in files]
