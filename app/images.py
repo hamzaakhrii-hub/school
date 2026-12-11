@@ -37,8 +37,11 @@ DISH_PHOTOS = {
 }
 
 SITE_PHOTOS = {
-    "hero": "Boneless chicken karahi with naan.jpg",
-    "story": "Pakistani gobi aloo, seekh kebab, and beef karahi.jpg",
+    "hero": "Restaurant at dusk (Unsplash).jpg",
+    "story": "Fresh Ingredients (Unsplash).jpg",
+    "chef": "Chefs at Work (Unsplash).jpg",
+    "spices": "Fragrant Spices (Unsplash).jpg",
+    "reserve": "Elegant dinner table (Unsplash).jpg",
 }
 
 
@@ -58,11 +61,11 @@ def dish_photo(name, width=1280):
 # Large showcase photos for the website's food gallery (none repeats a dish photo).
 GALLERY = [
     ("Fast Food for Lunch (Unsplash).jpg", "Burgers & Fries", "Crispy, juicy and made to order"),
+    ("Grill Out (Unsplash).jpg", "Charcoal Grill", "Straight off the coals"),
     ("Hyderabadi Chicken Biryani.jpg", "Dum Biryani", "Layered basmati, slow-cooked on dum"),
-    ("Pakistani Food Beef Kabobs.jpg", "Charcoal Kebabs", "Straight off the coals"),
-    ("Naan and Curry 01.jpg", "Curry & Naan", "Fresh from the tandoor"),
+    ("Gourmet Chef (Unsplash).jpg", "Chef's Table", "Plated with care"),
     ("Burger, Fries, and Juice (Unsplash).jpg", "Meal Deals", "Burger, fries and a cold drink"),
-    ("Indian dinner at curry house.jpg", "Family Dinners", "Big plates to share"),
+    ("Dinner at a bistro (Unsplash).jpg", "Evenings at RestoLux", "Warm light, good company"),
 ]
 
 MANAGED_PREFIX = f"{COMMONS}Special:FilePath/"

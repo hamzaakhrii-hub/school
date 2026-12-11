@@ -47,3 +47,11 @@ def test_site_photo_override_and_reset(client, auth, tmp_path, app):
     assert client.delete("/api/site-photos/gallery0", headers=auth("admin")).status_code == 200
     assert client.get("/api/site").json["gallery"][0]["src"].startswith("https://commons.wikimedia.org/")
     assert client.post("/api/site-photos/evil", headers=auth("admin")).status_code == 404
+
+
+def test_premium_site_photo_slots(client):
+    site = client.get("/api/site").get_json()
+    for slot in ("hero", "story", "chef", "spices", "reserve"):
+        assert site["photos"][slot].startswith("https://"), slot
+    assert len(set(site["photos"].values())) == len(site["photos"])
+    assert "width=1920" in site["photos"]["hero"]

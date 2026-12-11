@@ -26,7 +26,7 @@ async function artPhoto(root) {
     const site = await api('/site');
     const art = root.querySelector('#art');
     const pic = document.createElement('img');
-    pic.className = 'auth-photo'; pic.alt = ''; pic.src = site.photos.story;
+    pic.className = 'auth-photo'; pic.alt = ''; pic.src = site.photos.reserve || site.photos.story;
     art.prepend(pic);
   } catch { /* decorative only */ }
 }

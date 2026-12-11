@@ -1,34 +1,27 @@
-// Public website: hero, chef's picks, menu, story, reviews, booking CTA and footer.
+// Public website — premium black & gold design.
+// Sections: hero + booking bar, marquee, about, signature dishes, chef, menu, quote, gallery, testimonials, reservation, footer.
 import { api, session } from '../api.js';
-import { $, $$, dishGlyph, h, initials, modal, money, mount } from '../ui.js';
+import { $, $$, dishGlyph, h, modal, money, mount } from '../ui.js';
 
-const GLYPH = { Starters: '🥣', 'BBQ & Karahi': '🍢', Rice: '🍛', 'Fast Food': '🍔', Vegetarian: '🥗', Breads: '🫓', Sides: '🥒', Drinks: '🥤', Desserts: '🍮' };
 const I = {
-  arrow: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
-  leaf: h`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14zm0 0l7-7"/></svg>`,
-  star: h`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>`,
-  flame: h`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22c4 0 7-3 7-7 0-5-5-8-5-13-3 2-6 6-6 10-1-1-2-2-2-4-1 2-1 4-1 6 0 5 3 8 7 8z"/></svg>`,
-  spark: h`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>`,
-  family: h`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21a6 6 0 0 1 12 0M13 21a4.5 4.5 0 0 1 9 0"/></svg>`,
-  scooter: h`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l2-7h3M6 14V9h5l2 5"/></svg>`,
-  cal: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 3v4m10-4v4M4 8h16v13H4z"/></svg>`,
+  arrow: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>`,
+  zoom: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg>`,
+  flame: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-3 7-7 0-5-5-8-5-13-3 2-6 6-6 10-1-1-2-2-2-4-1 2-1 4-1 6 0 5 3 8 7 8z"/></svg>`,
+  leaf: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14zm0 0l7-7"/></svg>`,
+  spark: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg>`,
+  family: h`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21a6 6 0 0 1 12 0M13 21a4.5 4.5 0 0 1 9 0"/></svg>`,
 };
-const squiggle = h`<svg class="squiggle" viewBox="0 0 46 10" fill="none"><path d="M1 6c5-6 9 4 14 0s9-6 14 0 9 4 16-2" stroke="#f07b22" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const ornament = h`<svg class="ornament" viewBox="0 0 120 14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 7h46M74 7h46" stroke-width="1"/><path d="M60 1l6 6-6 6-6-6z" stroke-width="1.2"/></svg>`;
 
-const img = (src, alt, glyph, cls = '') => (src
-  ? h`<img src="${src}" alt="${alt}" loading="lazy" decoding="async" class="${cls}" data-glyph="${glyph || ''}">`
+const img = (src, alt, glyph, cls = '', eager = false) => (src
+  ? h`<img src="${src}" alt="${alt}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" class="${cls}" data-glyph="${glyph || ''}">`
   : h`<span class="glyph">${glyph || '🍽'}</span>`);
 
-function orderHref() {
-  const u = session.user;
-  if (!u) return '#/register';
-  return u.role === 'customer' ? '#/order' : '#/';
-}
-function bookHref() {
-  const u = session.user;
-  if (!u) return '#/register';
-  return u.role === 'customer' ? '#/my-reservations' : '#/reservations';
-}
+const isCustomer = () => session.user?.role === 'customer';
+const orderHref = () => (!session.user ? '#/register' : isCustomer() ? '#/order' : '#/');
+const bookHref = () => (!session.user ? '#/register' : isCustomer() ? '#/my-reservations' : '#/reservations');
+const pad = (n) => String(n).padStart(2, '0');
+const hour12 = (hh) => { const n = Number(hh); return `${((n + 11) % 12) + 1}:00 ${n >= 12 ? 'PM' : 'AM'}`; };
 
 export default async function landing(root) {
   const [site, { items: menu }, { items: categories }, reviews, popular] = await Promise.all([
@@ -37,151 +30,237 @@ export default async function landing(root) {
     api('/ai/recommendations?k=12').catch(() => ({ items: [] })),
   ]);
   const s = site.settings;
+  const P = site.photos;
+  const name = s.restaurant_name || 'RestoLux';
   const byId = new Map(menu.map((m) => [m.id, m]));
   const SIDE_CATS = ['Sides', 'Breads', 'Drinks'];
-  const picks = (popular.items || []).map((p) => byId.get(p.id)).filter((m) => m && !SIDE_CATS.includes(m.category_name)).slice(0, 3);
-  const user = session.user;
-  const rating = reviews.stats?.average;
+  const mains = menu.filter((m) => !SIDE_CATS.includes(m.category_name));
+  let picks = (popular.items || []).map((p) => byId.get(p.id)).filter((m) => m && !SIDE_CATS.includes(m.category_name)).slice(0, 3);
+  if (picks.length < 3) picks = [...picks, ...mains.filter((m) => !picks.includes(m))].slice(0, 3);
+  const rating = reviews.stats?.average != null ? Number(reviews.stats.average).toFixed(1) : null;
+  const goodReviews = (reviews.items || []).filter((r) => r.rating >= 4 && (r.comment || '').length > 25).slice(0, 5);
+  const openH = Number(s.open_hour) || 12; const closeH = Number(s.close_hour) || 23;
+  const today = new Date(); const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+  const slots = []; for (let x = openH; x < closeH; x += 1) { slots.push(`${pad(x)}:00`); slots.push(`${pad(x)}:30`); }
+  const defSlot = slots.includes('20:00') ? '20:00' : slots[Math.floor(slots.length / 2)];
+  const marqueeWords = ['Charcoal Kebabs', 'Slow-cooked Karahi', 'Dum Biryani', 'Fresh Tandoori Naan', 'Family Halls', 'Desi Desserts', 'Doodh Patti Chai'];
 
   mount(root, h`<div class="site">
-  <header class="snav" id="snav"><div class="wrap">
-    <a class="slogo" href="#/home"><img src="/img/logo.svg" alt=""><span><b>RestoLux</b><small>Pakistani Kitchen</small></span></a>
-    <nav class="slinks" id="slinks" aria-label="Website">
-      <a href="#top" data-scroll="top" class="on">Home</a><a href="#menu" data-scroll="menu">Menu</a>
-      <a href="#story" data-scroll="story">Our Story</a><a href="#reviews" data-scroll="reviews">Reviews</a><a href="#visit" data-scroll="visit">Visit</a>
+  <div class="topbar-s"><div class="wrap">
+    <span>📍 ${s.address || 'Lahore, Pakistan'}</span>
+    <span>Open daily <b>${hour12(openH)} – ${hour12(closeH)}</b>${s.phone ? h` · <a href="tel:${s.phone}">${s.phone}</a>` : ''}</span>
+  </div></div>
+
+  <header class="lnav" id="lnav"><div class="wrap">
+    <a class="brandmark" href="#/home"><img src="/img/logo.svg" alt=""><span><b>${name}</b><small>Fine Pakistani Dining</small></span></a>
+    <nav class="llinks" id="llinks" aria-label="Website">
+      <a href="#top" data-scroll="top" class="on">Home</a><a href="#about" data-scroll="about">About</a>
+      <a href="#menu" data-scroll="menu">Menu</a><a href="#gallery" data-scroll="gallery">Gallery</a><a href="#reserve" data-scroll="reserve">Reservations</a>
+      <div class="mob-cta">${session.user ? h`<a href="#/">Dashboard</a>` : h`<a href="#/login">Sign in</a>`}<a href="${orderHref()}">Order online</a></div>
     </nav>
     <div class="acts">
-      ${user ? h`<a class="sbtn ghost sm" href="#/">Dashboard</a>` : h`<a class="sbtn ghost sm" href="#/login">Sign in</a>`}
-      <a class="sbtn ember sm" href="${orderHref()}">Order Online ${I.arrow}</a>
+      ${session.user ? h`<a class="ulink" href="#/">Dashboard</a>` : h`<a class="ulink" href="#/login">Sign in</a>`}
+      <a class="lbtn sm" href="${orderHref()}">Order Online</a>
     </div>
-    <button class="sburger" id="sburger" aria-label="Open menu" aria-expanded="false">☰</button>
+    <button class="lburger" id="lburger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </div></header>
 
-  <section class="shero" id="top"><div class="wrap">
-    <div>
-      <span class="eyebrow reveal">Lahore · Since 2026</span>
-      <h1 class="reveal d1">Authentic Pakistani.<br>Made with <em>Passion.</em></h1>
-      ${squiggle}
-      <p class="lead reveal d2">Charcoal-grilled kebabs, slow-cooked karahi and fragrant biryani — made fresh every day from premium ingredients, served at your table or delivered to your door.</p>
-      <div class="ctas reveal d3">
-        <a class="sbtn herb" href="#menu" data-scroll="menu">View Menu ${I.arrow}</a>
-        <a class="sbtn outline" href="${orderHref()}">Order Online ${I.arrow}</a>
-        <a class="sbtn ghost" href="${bookHref()}">${I.cal} Book a Table</a>
+  <section class="lhero" id="top">
+    <div class="bg">${img(P.hero, 'Guests dining in a warmly lit restaurant', '', '', true)}</div>
+    <div class="wrap">
+      <span class="eyebrow rv">Lahore · Fine Pakistani Dining</span>
+      <h1 class="rv d1">A taste of<br><em>tradition,</em> served<br>in luxury.</h1>
+      <p class="lead rv d2">Charcoal-grilled kebabs, slow-cooked karahi and fragrant dum biryani — prepared fresh every day by our chefs and served in an elegant, warm setting.</p>
+      <div class="ctas rv d3">
+        <a class="lbtn solid" href="#reserve" data-scroll="reserve">Reserve a Table ${I.arrow}</a>
+        <a class="lbtn ghost" href="#menu" data-scroll="menu">Explore the Menu</a>
       </div>
-      <div class="stats reveal d3">
-        <div><b>${rating ?? '4.8'}★</b><span>${reviews.stats?.count || 0} guest reviews</span></div>
-        <div><b>${site.stats.dishes}+</b><span>dishes on the menu</span></div>
-        <div><b>${site.stats.tables}</b><span>tables · family halls</span></div>
+      <div class="hero-meta rv d4">
+        <div><b>${rating ?? '4.8'}</b><span>Guest rating</span></div>
+        <div><b>${site.stats.dishes}+</b><span>Signature dishes</span></div>
+        <div><b>${site.stats.tables}</b><span>Tables & family halls</span></div>
       </div>
     </div>
-    <div class="plate reveal d2">
-      <div class="glow"></div><div class="ring"></div>
-      <div class="disc">${img(site.photos.hero, 'Chicken karahi', '🍲')}</div>
-      <div class="float-card b"><div class="ic">${I.star}</div><div><b>${rating ?? '4.8'} / 5 rating</b><span>Loved by Lahore</span></div></div>
-      <div class="float-card a"><div class="ic">${I.leaf}</div><div><b>Fresh Ingredients</b><span>Sourced daily, made with love</span></div></div>
+    <div class="badge-round" aria-hidden="true">
+      <svg viewBox="0 0 150 150"><defs><path id="circ" d="M75 75m-62 0a62 62 0 1 1 124 0a62 62 0 1 1-124 0"/></defs>
+        <text fill="#c9a45c" font-size="10.5" letter-spacing="4.4"><textPath href="#circ">FRESH · HALAL · HANDCRAFTED · DAILY ·</textPath></text></svg>
+      <div><b>100%</b><span>Halal</span></div>
     </div>
-  </div><div class="scroll-cue" aria-hidden="true"></div></section>
+  </section>
 
-  ${site.gallery?.length ? h`<section class="section" id="gallery" style="padding-bottom:40px"><div class="wrap">
-    <div class="section-head"><div><span class="eyebrow reveal">Food Gallery</span><h2 class="reveal d1">A feast for every craving</h2></div>
-      <p class="reveal d2">From smoky kebabs to dum biryani and crispy fast food, here is a taste of what comes out of our kitchen.</p></div>
-    <div class="sgallery">${site.gallery.map((g, i) => h`<figure class="gtile reveal d${(i % 3) + 1} g${i}">
+  <div class="bookbar"><div class="wrap">
+    <form id="bookform" class="rv" aria-label="Quick table booking">
+      <label><span>Date</span><input type="date" name="date" value="${todayStr}" min="${todayStr}" required></label>
+      <label><span>Time</span><select name="time">${slots.map((t) => h`<option value="${t}" ${t === defSlot ? 'selected' : ''}>${hour12(t.slice(0, 2)).replace(':00', `:${t.slice(3)}`)}</option>`)}</select></label>
+      <label><span>Guests</span><select name="guests">${[1, 2, 3, 4, 5, 6, 8, 10, 12].map((g) => h`<option value="${g}" ${g === 2 ? 'selected' : ''}>${g} ${g === 1 ? 'Guest' : 'Guests'}</option>`)}</select></label>
+      <button class="lbtn solid" type="submit">Book Now ${I.arrow}</button>
+    </form>
+  </div></div>
+
+  <div class="marquee" aria-hidden="true"><div class="track">${[0, 1].map(() => marqueeWords.map((w) => h`<span>${w}</span>`))}</div></div>
+
+  <section class="sec" id="about"><div class="wrap about">
+    <div class="collage">
+      <div class="frame"></div>
+      <div class="p p1 rvi">${img(P.story, 'Fresh vegetables and ingredients', '🥬')}</div>
+      <div class="p p2 rvi">${img(P.spices, 'Bowls of colourful spices', '🌶')}</div>
+      <div class="years"><b>25+</b><span>House spice blends</span></div>
+    </div>
+    <div>
+      <span class="eyebrow rv">Our Story</span>
+      <h2 class="title rv d1">Recipes from home,<br><em>crafted with care.</em></h2>
+      <p class="lead rv d2">${name} began with a simple idea: bring the flavours of a Lahori family kitchen to an elegant dining room. Every morning our cooks grind whole spices, marinate the meat and fire the tandoor long before the doors open.</p>
+      <div class="feat-list">
+        <div class="rv d1"><div class="ic">${I.flame}</div><div><b>Real charcoal & tandoor</b><span>Smoky kebabs and naan straight from the fire.</span></div></div>
+        <div class="rv d2"><div class="ic">${I.leaf}</div><div><b>Fresh every day</b><span>Meat, vegetables and dairy bought each morning.</span></div></div>
+        <div class="rv d1"><div class="ic">${I.family}</div><div><b>Private family halls</b><span>Comfortable seating for every celebration.</span></div></div>
+        <div class="rv d2"><div class="ic">${I.spark}</div><div><b>Smart ordering</b><span>Order online — dishes suggested for your taste.</span></div></div>
+      </div>
+      <div class="sign-row rv d3"><a class="lbtn" href="#menu" data-scroll="menu">Discover the Menu ${I.arrow}</a>
+        <div class="signature">The ${name} Kitchen<small>Head Chef & Team</small></div></div>
+    </div>
+  </div></section>
+
+  ${picks.length ? h`<section class="sec alt" id="signature"><div class="wrap">
+    <div class="sec-head center"><span class="eyebrow both rv">Signature Dishes</span><h2 class="title rv d1">Our guests' <em>favourites</em></h2>${ornament}
+      <p class="lead rv d2" style="margin-top:18px">Ranked automatically from real orders — the dishes Lahore keeps coming back for.</p></div>
+    <div class="sig-grid">${picks.map((m, i) => h`<article class="sig rv d${i + 1}" data-view="${m.id}" role="button" tabindex="0" aria-label="View ${m.name}">
+      ${img(m.image_url, m.name, dishGlyph(m))}
+      <span class="num">0${i + 1}</span><span class="tag">${i === 0 ? 'Most loved' : m.category_name}</span>
+      <div class="body"><h3>${m.name}</h3><div class="price">${money(m.price)}</div><p>${m.description || ''}</p>
+        <span class="ulink">View dish ${I.arrow}</span></div></article>`)}</div>
+  </div></section>` : ''}
+
+  <section class="chef" id="chef">
+    <div class="pic rvi">${img(P.chef, 'Chefs preparing food in the kitchen', '👨‍🍳')}</div>
+    <div class="txt">
+      <div class="spice" aria-hidden="true">${img(P.spices, '', '')}</div>
+      <span class="eyebrow rv">The Kitchen</span>
+      <h2 class="title rv d1">Where fire meets<br><em>fine craft.</em></h2>
+      <p class="lead rv d2" style="margin-top:22px">Our chefs cook every order fresh. Nothing waits under a heat lamp — the karahi is finished in front of the flame and the naan comes out of the tandoor the moment you order.</p>
+      <div class="steps">
+        <div class="rv d1"><i>01</i><div><b>Hand-picked ingredients</b><span>Quality meat, seasonal vegetables and pure desi ghee.</span></div></div>
+        <div class="rv d2"><i>02</i><div><b>Spices ground in-house</b><span>Whole spices roasted and ground fresh every morning.</span></div></div>
+        <div class="rv d3"><i>03</i><div><b>Cooked to order</b><span>Every plate prepared when you order it, never before.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="menu"><div class="wrap">
+    <div class="sec-head center"><span class="eyebrow both rv">The Menu</span><h2 class="title rv d1">Crafted for <em>every craving</em></h2>${ornament}</div>
+    <div class="mtabs rv" id="mtabs" role="tablist"></div>
+    <div class="mgrid" id="mgrid"></div>
+    <div class="menu-more"><a class="lbtn" href="${orderHref()}">Order Online ${I.arrow}</a></div>
+  </div></section>
+
+  <section class="quote-band">
+    <div class="bg" id="qbg">${img(P.spices, '', '')}</div>
+    <div class="wrap"><span class="eyebrow both">Our Philosophy</span>
+      <blockquote>“Good food is made slowly, with patience, fresh spices and a lot of love.”</blockquote>
+      <cite>— The ${name} Kitchen</cite></div>
+  </section>
+
+  ${site.gallery?.length ? h`<section class="sec" id="gallery"><div class="wrap">
+    <div class="sec-head center"><span class="eyebrow both rv">Gallery</span><h2 class="title rv d1">Moments at <em>${name}</em></h2>${ornament}</div>
+    <div class="lgallery">${site.gallery.map((g, i) => h`<figure class="gitem rv d${(i % 3) + 1} g${i}">
       ${img(g.src, g.title, '🍽')}<figcaption><b>${g.title}</b><span>${g.text}</span></figcaption></figure>`)}</div>
   </div></section>` : ''}
 
-  ${picks.length ? h`<section class="section" id="picks"><div class="wrap">
-    <div class="section-head"><div><span class="eyebrow reveal">Chef's Picks</span><h2 class="reveal d1">Our guests' favourites</h2></div>
-      <p class="reveal d2">Ranked live by what our guests order most — updated automatically from real orders.</p></div>
-    <div class="picks">${picks.map((m, i) => h`<article class="pick reveal d${i + 1}">
-      <div>${i === 0 ? h`<span class="tag">Most popular</span>` : h`<span class="tag">${m.category_name}</span>`}
-        <h3>${m.name}</h3><div class="price">${money(m.price)}</div><p>${m.description || ''}</p>
-        <a class="linkarrow" href="${orderHref()}">Order now ${I.arrow}</a></div>
-      <div class="round" data-view="${m.id}" role="button" tabindex="0" aria-label="View ${m.name} photo">${img(m.image_url, m.name, dishGlyph(m))}</div></article>`)}</div>
-  </div></section>` : ''}
-
-  <section class="section" id="menu" style="background:var(--s-bg-2)"><div class="wrap">
-    <div class="section-head"><div><span class="eyebrow reveal">The Menu</span><h2 class="reveal d1">Something for every craving</h2></div>
-      <p class="reveal d2">From the tandoor to the karahi, every dish is cooked to order. Prices include no hidden charges; tax is added at checkout.</p></div>
-    <div class="spills reveal" id="spills"></div>
-    <div class="sgrid" id="sgrid"></div>
-  </div></section>
-
-  <section class="section" id="story"><div class="wrap story">
-    <div class="pic reveal">${img(site.photos.story, 'A spread of kebabs, karahi and curry', '🍽')}
-      <div class="badge"><b>100%</b><span class="small">fresh, halal ingredients</span></div></div>
-    <div>
-      <span class="eyebrow reveal">Our Story</span>
-      <h2 class="reveal d1" style="font-size:clamp(30px,4vw,44px);line-height:1.1;margin-top:10px">Recipes from home,<br>served with luxury.</h2>${squiggle}
-      <p class="reveal d2" style="color:var(--s-ink-2)">RestoLux began with a simple idea: the flavours of a Lahori family kitchen, cooked with care and served in a warm, modern setting. Our cooks still grind spices every morning and fire the tandoor long before the doors open.</p>
-      <div class="feats">
-        <div class="feat reveal d1"><div class="ic">${I.flame}</div><b>Charcoal & tandoor</b><span>Real fire for smoky kebabs and fresh naan.</span></div>
-        <div class="feat reveal d2"><div class="ic">${I.leaf}</div><b>Fresh every day</b><span>Meat, vegetables and dairy bought daily.</span></div>
-        <div class="feat reveal d1"><div class="ic">${I.spark}</div><b>Smart ordering</b><span>Order online and get dishes picked for your taste.</span></div>
-        <div class="feat reveal d2"><div class="ic">${I.family}</div><b>Family halls</b><span>Private, comfortable seating for every group.</span></div>
-      </div>
+  ${goodReviews.length ? h`<section class="sec alt" id="reviews"><div class="wrap">
+    <div class="sec-head center" style="margin-bottom:30px"><span class="eyebrow both rv">Testimonials</span><h2 class="title rv d1">What our <em>guests say</em></h2></div>
+    <div class="tslider rv d2" id="tslider">${goodReviews.map((r, i) => h`<div class="tslide ${i === 0 ? 'on' : ''}">
+      <span class="qmark">“</span><p>${r.comment}</p><div class="stars">${'★'.repeat(r.rating)}</div><div class="who">${r.customer_name}</div></div>`)}
+      <div class="tdots">${goodReviews.map((_, i) => h`<button class="${i === 0 ? 'on' : ''}" data-i="${i}" aria-label="Show review ${i + 1}"></button>`)}</div>
+      ${rating ? h`<div class="rating-line">Rated <b>${rating} / 5</b> from ${reviews.stats.count} verified guest reviews</div>` : ''}
     </div>
-  </div></section>
-
-  ${reviews.items?.length ? h`<section class="section" id="reviews" style="background:var(--s-bg-2)"><div class="wrap">
-    <div class="section-head"><div><span class="eyebrow reveal">Reviews</span><h2 class="reveal d1">What our guests say</h2></div>
-      ${rating ? h`<p class="reveal d2">Rated <b style="color:var(--s-gold)">${rating} out of 5</b> across ${reviews.stats.count} reviews.</p>` : ''}</div>
-    <div class="srev">${reviews.items.slice(0, 6).map((r, i) => h`<div class="rcard reveal d${(i % 3) + 1}">
-      <div class="st">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div><p>${r.comment}</p>
-      <div class="who"><i>${initials(r.customer_name)}</i>${r.customer_name}</div></div>`)}</div>
   </div></section>` : ''}
 
-  <section class="section" style="padding-top:70px;padding-bottom:70px"><div class="wrap">
-    <div class="sbanner reveal"><div class="l"><div class="ic">${I.scooter}</div><div><h3>Craving something delicious?</h3><p>Order online for pickup or delivery — or book your table in seconds.</p></div></div>
-      <div class="r"><a class="sbtn ember" href="${orderHref()}">Order Now ${I.arrow}</a><a class="sbtn ghost" href="${bookHref()}">Book a Table</a></div></div>
-  </div></section>
+  <section class="reserve" id="reserve">
+    <div class="pic rvi">${img(P.reserve, 'An elegantly set dinner table', '🍷')}</div>
+    <div class="panel">
+      <span class="eyebrow rv">Reservations</span>
+      <h2 class="title rv d1">Book your<br><em>evening with us.</em></h2>
+      <div class="hours rv d2">
+        <div><span>Monday – Thursday</span><i></i><b>${hour12(openH)} – ${hour12(closeH)}</b></div>
+        <div><span>Friday – Sunday</span><i></i><b>${hour12(openH)} – ${hour12(closeH)}</b></div>
+        <div><span>Family halls</span><i></i><b>Book in advance</b></div>
+      </div>
+      ${s.phone ? h`<a class="phone rv d3" href="tel:${s.phone}">${s.phone}</a>` : ''}
+      <div class="ctas rv d3"><a class="lbtn solid" href="${bookHref()}">Reserve a Table ${I.arrow}</a><a class="lbtn ghost" href="${orderHref()}">Order Online</a></div>
+    </div>
+  </section>
 
-  <footer class="sfoot" id="visit"><div class="wrap">
+  <footer class="lfoot" id="visit"><div class="wrap">
     <div class="cols">
-      <div><a class="slogo" href="#/home"><img src="/img/logo.svg" alt=""><span><b>RestoLux</b><small>Pakistani Kitchen</small></span></a>
-        <p style="margin-top:14px;max-width:300px">Authentic Pakistani cuisine with a modern, comfortable dining experience.</p></div>
-      <div><h4>Visit us</h4><p>${s.address || 'Lahore, Pakistan'}</p><p>${s.phone || ''}</p></div>
-      <div><h4>Hours</h4><p>Every day</p><p>${s.open_hour || 12}:00 – ${(Number(s.close_hour) || 23) > 12 ? `${Number(s.close_hour) - 12}:00 pm` : `${s.close_hour}:00`}</p></div>
+      <div><a class="brandmark" href="#/home"><img src="/img/logo.svg" alt=""><span><b>${name}</b><small>Fine Pakistani Dining</small></span></a>
+        <p style="margin-top:18px;max-width:320px">Authentic Pakistani cuisine, crafted with care and served in an elegant, welcoming setting.</p>
+        <div class="socials"><a href="#/home" aria-label="Facebook">Fb</a><a href="#/home" aria-label="Instagram">Ig</a><a href="#/home" aria-label="YouTube">Yt</a></div></div>
+      <div><h4>Visit us</h4><p>${s.address || 'Lahore, Pakistan'}</p>${s.phone ? h`<p><a href="tel:${s.phone}">${s.phone}</a></p>` : ''}</div>
+      <div><h4>Opening hours</h4><p>Every day</p><p>${hour12(openH)} – ${hour12(closeH)}</p></div>
       <div><h4>Explore</h4><ul><li><a href="#menu" data-scroll="menu">Menu</a></li><li><a href="${bookHref()}">Reservations</a></li>
         <li><a href="${orderHref()}">Order online</a></li><li><a href="#/login">Staff sign in</a></li></ul></div>
     </div>
-    <div class="bottom"><span>© ${new Date().getFullYear()} ${s.restaurant_name || 'RestoLux'}. All rights reserved.</span>
+    <div class="bottom"><span>© ${new Date().getFullYear()} ${name}. All rights reserved.</span>
       <button class="credit-btn" id="credits">Photo credits</button></div>
   </div></footer>
+  <button class="totop" id="totop" aria-label="Back to top">↑</button>
   </div>`);
 
-  // ---- menu filter
+  // ---- menu tabs
   let cat = '';
+  const cats = categories.filter((c) => c.is_active && c.item_count);
   const drawMenu = () => {
     const list = menu.filter((m) => !cat || String(m.category_id) === cat);
-    mount($('#sgrid', root), list.map((m) => h`<article class="dcard">
+    mount($('#mgrid', root), list.map((m, i) => h`<article class="mcard" style="animation-delay:${Math.min(i, 8) * 60}ms">
       <div class="ph" data-view="${m.id}" role="button" tabindex="0" aria-label="View ${m.name} photo">${img(m.image_url, m.name, dishGlyph(m))}
-        ${m.is_veg ? h`<span class="chip veg">● Veg</span>` : h`<span class="chip">${m.category_name}</span>`}
-        <span class="pricetag">${money(m.price)}</span></div>
-      <div class="body"><h3>${m.name}</h3><p>${m.description || ''}</p>
-        <div class="meta"><span>${'🌶'.repeat(m.spice_level) || 'Mild'}${m.avg_rating ? ` · ★ ${m.avg_rating}` : ''} · ${m.prep_minutes} min</span>
-        <a class="sbtn ember sm add" href="${orderHref()}">Order</a></div></div></article>`));
+        <span class="zoom">${I.zoom}</span>${m.is_veg ? h`<span class="veg">Vegetarian</span>` : ''}</div>
+      <div class="row1"><h3>${m.name}</h3><span class="dots"></span><span class="pr">${money(m.price)}</span></div>
+      <p>${m.description || ''}</p>
+      <div class="meta"><span>${m.category_name} · ${m.prep_minutes} min${m.avg_rating ? ` · ★ ${m.avg_rating}` : ''}</span>
+        <a class="ulink" href="${orderHref()}">Order</a></div></article>`));
   };
-  mount($('#spills', root), h`<button data-c="" class="on">All</button>${categories.filter((c) => c.is_active && c.item_count)
-    .map((c) => h`<button data-c="${c.id}">${GLYPH[c.name] || ''} ${c.name}</button>`)}`);
-  $('#spills', root).addEventListener('click', (e) => {
+  mount($('#mtabs', root), h`<button data-c="" class="on" role="tab">All</button>${cats.map((c) => h`<button data-c="${c.id}" role="tab">${c.name}</button>`)}`);
+  $('#mtabs', root).addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     cat = b.dataset.c;
-    $$('#spills button', root).forEach((x) => x.classList.toggle('on', x === b));
+    $$('#mtabs button', root).forEach((x) => x.classList.toggle('on', x === b));
     drawMenu();
   });
   drawMenu();
 
-  // ---- large photo viewer
+  // ---- quick booking bar → reservation form (pre-filled)
+  $('#bookform', root).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    try { sessionStorage.setItem('restolux.book', JSON.stringify({ reserved_for: `${f.get('date')}T${f.get('time')}`, party_size: Number(f.get('guests')) })); } catch { /* storage unavailable */ }
+    location.hash = bookHref();
+  });
+
+  // ---- testimonials slider
+  const tsl = $('#tslider', root);
+  let tIdx = 0; let tTimer = null;
+  const showT = (i) => {
+    if (!tsl) return;
+    const slides = $$('.tslide', tsl); tIdx = (i + slides.length) % slides.length;
+    slides.forEach((x, k) => x.classList.toggle('on', k === tIdx));
+    $$('.tdots button', tsl).forEach((x, k) => x.classList.toggle('on', k === tIdx));
+  };
+  if (tsl && goodReviews.length > 1) {
+    tsl.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { showT(Number(b.dataset.i)); clearInterval(tTimer); } });
+    tTimer = setInterval(() => showT(tIdx + 1), 6500);
+  }
+
+  // ---- large dish viewer
   const viewDish = (id) => {
     const m = byId.get(Number(id)); if (!m) return;
     const box = document.createElement('div');
     box.className = 'slight';
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', m.name);
     mount(box, h`<div class="box"><div class="big"><button class="close" aria-label="Close">×</button>
-      ${img(m.image_url ? m.image_url.replace(/width=\d+/, 'width=1600') : null, m.name, dishGlyph(m))}</div>
-      <div class="info"><div><span class="eyebrow">${m.category_name}${m.is_veg ? ' · Veg' : ''}</span><h3>${m.name}</h3>
-        <p>${m.description || ''}</p><p class="small" style="margin-top:8px">${'🌶'.repeat(m.spice_level) || 'Mild'} · ${m.prep_minutes} min${m.avg_rating ? ` · ★ ${m.avg_rating}` : ''}</p></div>
-        <div><div class="pr">${money(m.price)}</div><a class="sbtn ember" href="${orderHref()}">Order now ${I.arrow}</a></div></div></div>`);
+      ${img(m.image_url ? m.image_url.replace(/width=\d+/, 'width=1600') : null, m.name, dishGlyph(m), '', true)}</div>
+      <div class="info"><div><span class="eyebrow">${m.category_name}${m.is_veg ? ' · Vegetarian' : ''}</span><h3>${m.name}</h3>
+        <p>${m.description || ''}</p><p style="font-size:13px;color:var(--mute)">${'🌶'.repeat(m.spice_level) || 'Mild'} · ${m.prep_minutes} min${m.avg_rating ? ` · ★ ${m.avg_rating}` : ''}</p></div>
+        <div><div class="pr">${money(m.price)}</div><a class="lbtn solid" href="${orderHref()}">Order Now ${I.arrow}</a></div></div></div>`);
     const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('.close') || e.target.closest('a')) close(); });
@@ -192,50 +271,53 @@ export default async function landing(root) {
   root.addEventListener('click', (e) => { const v = e.target.closest('[data-view]'); if (v) viewDish(v.dataset.view); });
   root.addEventListener('keydown', (e) => { const v = e.target.closest?.('[data-view]'); if (v && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); viewDish(v.dataset.view); } });
 
-  // ---- smooth in-page scrolling (hash routing is used for pages)
-  const links = $('#slinks', root);
+  // ---- in-page scrolling + mobile menu
+  const links = $('#llinks', root); const burger = $('#lburger', root);
+  const closeMenu = () => { links.classList.remove('open'); burger.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); };
   root.addEventListener('click', (e) => {
     const a = e.target.closest('[data-scroll]'); if (!a) return;
     e.preventDefault();
     document.getElementById(a.dataset.scroll)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    links.classList.remove('open');
+    closeMenu();
   });
-  $('#sburger', root).addEventListener('click', (e) => {
-    const open = links.classList.toggle('open');
-    e.currentTarget.setAttribute('aria-expanded', String(open));
+  burger.addEventListener('click', () => {
+    const open = links.classList.toggle('open'); burger.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', String(open));
   });
-
-  // ---- glow that follows the pointer on chef's pick cards
-  $$('.pick', root).forEach((card) => card.addEventListener('pointermove', (e) => {
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    card.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }));
+  $('#totop', root).addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   // ---- photo credits
   $('#credits', root).addEventListener('click', () => modal({
     title: 'Photo credits',
-    body: h`<p class="small muted">Food photographs are from Wikimedia Commons contributors, used under their free licences (Creative Commons or public domain). Each link opens the photo's page with its author and licence.</p>
+    body: h`<p class="small muted">Photographs are from Wikimedia Commons and Unsplash contributors, used under their free licences (Creative Commons, Unsplash licence or public domain). Each link opens the photo's page with its author and licence.</p>
       <ul class="small" style="padding-left:18px">${site.credits.map((c) => h`<li><a href="${c.source}" target="_blank" rel="noopener noreferrer">${c.file}</a></li>`)}</ul>`,
     actions: [{ label: 'Close' }],
   }));
 
-  // ---- nav state + reveal on scroll
-  const nav = $('#snav', root);
-  const sections = ['top', 'menu', 'story', 'reviews', 'visit'].map((id) => document.getElementById(id)).filter(Boolean);
+  // ---- nav state, parallax, reveal on scroll
+  const nav = $('#lnav', root); const totop = $('#totop', root); const qbg = $('#qbg', root);
+  const sections = ['top', 'about', 'menu', 'gallery', 'reserve'].map((id) => document.getElementById(id)).filter(Boolean);
+  let ticking = false;
   const onScroll = () => {
-    nav.classList.toggle('scrolled', window.scrollY > 30);
-    let current = 'top';
-    sections.forEach((sec) => { if (sec.getBoundingClientRect().top < window.innerHeight * 0.35) current = sec.id; });
-    $$('.slinks a', root).forEach((a) => a.classList.toggle('on', a.dataset.scroll === current));
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const y = window.scrollY;
+      nav.classList.toggle('fixed', y > 140);
+      totop.classList.toggle('show', y > 900);
+      let current = 'top';
+      sections.forEach((sec) => { if (sec.getBoundingClientRect().top < window.innerHeight * 0.35) current = sec.id; });
+      $$('.llinks a[data-scroll]', root).forEach((a) => a.classList.toggle('on', a.dataset.scroll === current));
+      if (qbg) { const r = qbg.parentElement.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) qbg.style.transform = `translateY(${(r.top - innerHeight / 2) * -0.12}px)`; }
+    });
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => entries.forEach((en) => {
     if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
   }), { threshold: 0.12 }) : null;
-  $$('.reveal', root).forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
-  document.title = `${s.restaurant_name || 'RestoLux'} — Authentic Pakistani Kitchen, Lahore`;
+  $$('.rv, .rvi', root).forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
+  document.title = `${name} — Fine Pakistani Dining, Lahore`;
 
-  return () => { window.removeEventListener('scroll', onScroll); io?.disconnect(); };
+  return () => { window.removeEventListener('scroll', onScroll); io?.disconnect(); clearInterval(tTimer); };
 }

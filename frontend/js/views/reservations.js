@@ -20,11 +20,14 @@ export default async function reservations(page, { user }) {
   const customer = user.role === 'customer';
   const state = { page: 1, per_page: 20, tab: 'upcoming', date: '' };
   const tables = customer ? [] : (await api('/tables')).items;
+  // A booking started on the public website (date, time, guests) pre-fills the form.
+  let prefill = null;
+  try { prefill = JSON.parse(sessionStorage.getItem('restolux.book') || 'null'); sessionStorage.removeItem('restolux.book'); } catch { prefill = null; }
   const fields = [
     ...(customer ? [] : [{ name: 'customer_name', label: 'Guest name', required: true, maxlength: 80 }]),
     { name: 'phone', label: 'Phone', type: 'tel', required: !customer, value: user.phone || '', maxlength: 20 },
-    { name: 'party_size', label: 'Guests', type: 'number', min: 1, max: 30, value: 2, required: true },
-    { name: 'reserved_for', label: 'Date & time', type: 'datetime-local', value: nextSlot(), required: true },
+    { name: 'party_size', label: 'Guests', type: 'number', min: 1, max: 30, value: prefill?.party_size || 2, required: true },
+    { name: 'reserved_for', label: 'Date & time', type: 'datetime-local', value: prefill?.reserved_for || nextSlot(), required: true },
     { name: 'duration_minutes', label: 'Duration (minutes)', type: 'number', min: 30, max: 240, value: 90 },
     ...(customer ? [] : [{ name: 'table_id', label: 'Table', type: 'select', empty: 'Auto-assign best fit', options: tables.map((t) => [t.id, `Table ${t.number} (${t.capacity} seats)`]) }]),
     { name: 'notes', label: 'Special requests', full: true, maxlength: 300 },
@@ -65,4 +68,5 @@ export default async function reservations(page, { user }) {
   });
   $('#date', page)?.addEventListener('change', (e) => { state.date = e.target.value; state.tab = 'all'; state.page = 1; load(); });
   await load();
+  if (prefill) $('[data-action="new"]', page)?.click();
 }

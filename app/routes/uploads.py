@@ -18,7 +18,7 @@ bp = Blueprint("uploads", __name__)
 
 MAX_BYTES = 8 * 1024 * 1024
 MAX_SIDE = 1600
-SITE_SLOTS = ["hero", "story"] + [f"gallery{i}" for i in range(6)]
+SITE_SLOTS = ["hero", "story", "chef", "spices", "reserve"] + [f"gallery{i}" for i in range(6)]
 
 
 def upload_dir():

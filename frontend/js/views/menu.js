@@ -102,8 +102,9 @@ export default async function menu(page, { user }) {
   const sitePhotos = async () => {
     const site = await api('/site');
     const slots = [
-      { slot: 'hero', title: 'Home page main photo', src: site.photos.hero, custom: site.custom_photos.hero },
-      { slot: 'story', title: 'Our Story photo', src: site.photos.story, custom: site.custom_photos.story },
+      ...[['hero', 'Home page main photo'], ['story', 'Our Story photo'], ['spices', 'Spices / quote photo'],
+        ['chef', 'Kitchen & chef photo'], ['reserve', 'Reservations photo']]
+        .filter(([k]) => site.photos[k]).map(([k, title]) => ({ slot: k, title, src: site.photos[k], custom: site.custom_photos[k] })),
       ...site.gallery.map((g) => ({ slot: g.slot, title: `Gallery: ${g.title}`, src: g.src, custom: g.custom })),
     ];
     const body = document.createElement('div');
